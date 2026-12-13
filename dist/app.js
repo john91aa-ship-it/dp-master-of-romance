@@ -258,6 +258,13 @@ const ecardEnvelope = document.querySelector('#ecardEnvelope');
 const envelopeRecipient = document.querySelector('#envelopeRecipient');
 const openEcardButton = document.querySelector('#openEcardButton');
 const animatedStamp = document.querySelector('#animatedStamp');
+const placedEmoji = document.querySelector('#placedEmoji');
+const emojiEditor = document.querySelector('#emojiEditor');
+const emojiButtons = [...document.querySelectorAll('[data-emoji]')];
+const emojiSizeRange = document.querySelector('#emojiSizeRange');
+const emojiSizeValue = document.querySelector('#emojiSizeValue');
+const editorRetakeButton = document.querySelector('#editorRetakeButton');
+const sealEcardButton = document.querySelector('#sealEcardButton');
 const cameraOverlay = document.querySelector('#cameraOverlay');
 const liveControls = document.querySelector('#liveControls');
 const captureControls = document.querySelector('#captureControls');
@@ -282,6 +289,13 @@ let facingMode = 'user';
 let capturedDataUrl = null;
 let captureSource = null;
 let ecardOpened = false;
+let basePhotoDataUrl = null;
+let basePhotoWidth = 0;
+let basePhotoHeight = 0;
+let selectedEmoji = '';
+let emojiX = .5;
+let emojiY = .5;
+let emojiSize = .22;
 let capturedFileName = 'dp-master-of-romance-ecard.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 
@@ -448,6 +462,90 @@ function loadImage(dataUrl) {
   });
 }
 
+function displayedPhotoBounds() {
+  const width = capturedImage.clientWidth;
+  const height = capturedImage.clientHeight;
+  if (!width || !height || !basePhotoWidth || !basePhotoHeight) return { left: 0, top: 0, width, height };
+  const imageRatio = basePhotoWidth / basePhotoHeight;
+  const boxRatio = width / height;
+  if (imageRatio > boxRatio) {
+    const drawnHeight = width / imageRatio;
+    return { left: 0, top: (height - drawnHeight) / 2, width, height: drawnHeight };
+  }
+  const drawnWidth = height * imageRatio;
+  return { left: (width - drawnWidth) / 2, top: 0, width: drawnWidth, height };
+}
+
+function updateEmojiPreview() {
+  placedEmoji.textContent = selectedEmoji;
+  placedEmoji.hidden = !selectedEmoji || emojiEditor.hidden;
+  if (!selectedEmoji || emojiEditor.hidden) return;
+  const bounds = displayedPhotoBounds();
+  placedEmoji.style.left = `${bounds.left + bounds.width * emojiX}px`;
+  placedEmoji.style.top = `${bounds.top + bounds.height * emojiY}px`;
+  placedEmoji.style.fontSize = `${Math.max(42, bounds.width * emojiSize)}px`;
+}
+
+function drawEmojiShield(context, width, height) {
+  if (!selectedEmoji) return;
+  const size = Math.max(42, width * emojiSize);
+  const x = width * emojiX;
+  const y = height * emojiY;
+  context.save();
+  context.filter = 'none';
+  context.globalCompositeOperation = 'source-over';
+  context.beginPath();
+  context.arc(x, y, size * .5, 0, Math.PI * 2);
+  context.fillStyle = 'rgba(20, 12, 18, .2)';
+  context.fill();
+  context.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(selectedEmoji, x, y + size * .04);
+  context.restore();
+}
+
+function startEmojiEditor() {
+  ecardOpened = false;
+  capturedDataUrl = null;
+  capturedImage.src = basePhotoDataUrl;
+  capturedImage.hidden = false;
+  cameraVideo.hidden = true;
+  cameraOverlay.hidden = true;
+  liveControls.hidden = true;
+  captureControls.hidden = true;
+  ecardEnvelope.hidden = true;
+  emojiEditor.hidden = false;
+  cameraLive.classList.add('editing');
+  setCameraStatus('Optional: choose an emoji shield, then tap the photo to position it.');
+  window.requestAnimationFrame(updateEmojiPreview);
+}
+
+async function sealEcard() {
+  if (!basePhotoDataUrl) return;
+  sealEcardButton.disabled = true;
+  setCameraStatus('Sealing your private e-card…');
+  try {
+    const basePhoto = await loadImage(basePhotoDataUrl);
+    cameraCanvas.width = basePhotoWidth;
+    cameraCanvas.height = basePhotoHeight;
+    const context = cameraCanvas.getContext('2d');
+    context.drawImage(basePhoto, 0, 0, basePhotoWidth, basePhotoHeight);
+    drawEmojiShield(context, basePhotoWidth, basePhotoHeight);
+    drawPhotoStamp(context, basePhotoWidth, basePhotoHeight);
+    capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+    capturedImage.src = capturedDataUrl;
+    emojiEditor.hidden = true;
+    placedEmoji.hidden = true;
+    cameraLive.classList.remove('editing');
+    showEnvelopeReveal();
+  } catch {
+    setCameraStatus('The e-card could not be sealed. Try the photo again.');
+  } finally {
+    sealEcardButton.disabled = false;
+  }
+}
+
 function setCameraStatus(message) {
   cameraStatus.textContent = message;
   cameraLiveStatus.textContent = message;
@@ -578,6 +676,9 @@ async function openCamera() {
     cameraLive.classList.toggle('mirror', facingMode === 'user');
     cameraVideo.hidden = false;
     capturedImage.hidden = true;
+    emojiEditor.hidden = true;
+    placedEmoji.hidden = true;
+    cameraLive.classList.remove('editing');
     ecardEnvelope.hidden = true;
     ecardEnvelope.classList.remove('opening');
     ecardOpened = false;
@@ -587,6 +688,9 @@ async function openCamera() {
     liveControls.hidden = false;
     captureControls.hidden = true;
     capturedDataUrl = null;
+    basePhotoDataUrl = null;
+    basePhotoWidth = 0;
+    basePhotoHeight = 0;
     captureSource = null;
     updateCameraGuide();
     setCameraStatus('Live and local. Use the glowing marker to place your key light.');
@@ -625,16 +729,11 @@ function takePhoto() {
   cameraContext.fillRect(0, 0, width, height);
   cameraContext.restore();
 
-  drawPhotoStamp(cameraContext, width, height);
-
-  capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+  basePhotoDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+  basePhotoWidth = width;
+  basePhotoHeight = height;
   captureSource = 'live';
-  capturedImage.src = capturedDataUrl;
-  capturedImage.hidden = false;
-  cameraVideo.hidden = true;
-  cameraOverlay.hidden = true;
-  liveControls.hidden = true;
-  showEnvelopeReveal();
+  startEmojiEditor();
   setFlowStep(4);
 }
 
@@ -665,15 +764,11 @@ async function loadPhotoFile(file) {
     cameraCanvas.height = height;
     const cameraContext = cameraCanvas.getContext('2d');
     cameraContext.drawImage(sourceImage, 0, 0, width, height);
-    drawPhotoStamp(cameraContext, width, height);
-    capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+    basePhotoDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+    basePhotoWidth = width;
+    basePhotoHeight = height;
     captureSource = 'file';
-    capturedImage.src = capturedDataUrl;
-    capturedImage.hidden = false;
-    cameraVideo.hidden = true;
-    cameraOverlay.hidden = true;
-    liveControls.hidden = true;
-    showEnvelopeReveal();
+    startEmojiEditor();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
@@ -691,6 +786,9 @@ function retakePhoto() {
     return;
   }
   capturedImage.hidden = true;
+  emojiEditor.hidden = true;
+  placedEmoji.hidden = true;
+  cameraLive.classList.remove('editing');
   ecardEnvelope.hidden = true;
   ecardEnvelope.classList.remove('opening');
   ecardOpened = false;
@@ -702,6 +800,9 @@ function retakePhoto() {
   liveControls.hidden = false;
   captureControls.hidden = true;
   capturedDataUrl = null;
+  basePhotoDataUrl = null;
+  basePhotoWidth = 0;
+  basePhotoHeight = 0;
   captureSource = null;
   setCameraStatus('Live and local. Take your time.');
 }
@@ -710,10 +811,16 @@ function closeCamera() {
   stopCamera();
   document.body.classList.remove('camera-active');
   capturedDataUrl = null;
+  basePhotoDataUrl = null;
+  basePhotoWidth = 0;
+  basePhotoHeight = 0;
   captureSource = null;
   capturedFileName = 'dp-master-of-romance-ecard.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
+  emojiEditor.hidden = true;
+  placedEmoji.hidden = true;
+  cameraLive.classList.remove('editing');
   ecardEnvelope.hidden = true;
   ecardEnvelope.classList.remove('opening');
   ecardOpened = false;
@@ -787,11 +894,39 @@ senderInput.addEventListener('input', () => {
 messageInput.addEventListener('input', () => {
   ecardMessagePreview.textContent = currentMessage();
 });
+emojiButtons.forEach(button => button.addEventListener('click', () => {
+  selectedEmoji = button.dataset.emoji;
+  emojiButtons.forEach(item => {
+    const active = item === button;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', String(active));
+  });
+  updateEmojiPreview();
+}));
+emojiSizeRange.addEventListener('input', () => {
+  emojiSize = Number(emojiSizeRange.value) / 100;
+  emojiSizeValue.value = `${emojiSizeRange.value}%`;
+  updateEmojiPreview();
+});
+capturedImage.addEventListener('pointerdown', event => {
+  if (emojiEditor.hidden || !selectedEmoji) return;
+  event.preventDefault();
+  const imageRect = capturedImage.getBoundingClientRect();
+  const bounds = displayedPhotoBounds();
+  const localX = event.clientX - imageRect.left;
+  const localY = event.clientY - imageRect.top;
+  emojiX = Math.min(.98, Math.max(.02, (localX - bounds.left) / bounds.width));
+  emojiY = Math.min(.98, Math.max(.02, (localY - bounds.top) / bounds.height));
+  updateEmojiPreview();
+});
+window.addEventListener('resize', updateEmojiPreview);
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
 });
 captureButton.addEventListener('click', takePhoto);
+editorRetakeButton.addEventListener('click', retakePhoto);
+sealEcardButton.addEventListener('click', sealEcard);
 retakeButton.addEventListener('click', retakePhoto);
 closeCameraButton.addEventListener('click', closeCamera);
 closeCaptureButton.addEventListener('click', closeCamera);

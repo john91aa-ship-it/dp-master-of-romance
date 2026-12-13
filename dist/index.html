@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <header class="topbar">
@@ -168,7 +168,7 @@
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
           <strong>Your addressed card is ready for its photo</strong>
-          <p>Take the photo with your phone, or use the live viewfinder when you want the light plan visible while framing it.</p>
+          <p>Take the photo with your phone, or use the live viewfinder. Afterwards you can add and position an optional emoji shield before sealing the card.</p>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
               <span>Take or choose a photo</span>
@@ -197,6 +197,28 @@
           <div id="animatedStamp" class="animated-stamp" hidden aria-hidden="true">
             <span>From the heart <b>❤️</b></span>
             <i></i>
+          </div>
+
+          <div id="placedEmoji" class="placed-emoji" hidden aria-hidden="true"></div>
+          <div id="emojiEditor" class="emoji-editor" hidden>
+            <div class="emoji-editor-copy">
+              <strong>Optional emoji shield</strong>
+              <span>Choose one, then tap the photo to move it.</span>
+            </div>
+            <div class="emoji-palette" role="radiogroup" aria-label="Emoji shield">
+              <button class="active" type="button" data-emoji="" aria-pressed="true">None</button>
+              <button type="button" data-emoji="❤️" aria-pressed="false" aria-label="Heart emoji">❤️</button>
+              <button type="button" data-emoji="😊" aria-pressed="false" aria-label="Smiling emoji">😊</button>
+              <button type="button" data-emoji="🌸" aria-pressed="false" aria-label="Flower emoji">🌸</button>
+              <button type="button" data-emoji="⭐" aria-pressed="false" aria-label="Star emoji">⭐</button>
+              <button type="button" data-emoji="☁️" aria-pressed="false" aria-label="Cloud emoji">☁️</button>
+              <button type="button" data-emoji="🫶" aria-pressed="false" aria-label="Heart hands emoji">🫶</button>
+            </div>
+            <label class="emoji-size" for="emojiSizeRange"><span>Sticker size</span><input id="emojiSizeRange" type="range" min="12" max="36" value="22"><output id="emojiSizeValue">22%</output></label>
+            <div class="emoji-editor-actions">
+              <button id="editorRetakeButton" type="button">Retake</button>
+              <button id="sealEcardButton" type="button">Seal e-card</button>
+            </div>
           </div>
 
           <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
@@ -254,6 +276,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
