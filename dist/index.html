@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +21,7 @@
     </a>
     <div class="topbar-actions">
       <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
-      <button class="top-camera-button" type="button" data-camera-entry>Take a photo</button>
+      <button class="top-camera-button" type="button" data-camera-entry>Start the flow</button>
     </div>
   </header>
 
@@ -33,12 +33,20 @@
       </div>
       <div class="hero-copy-block">
         <p class="hero-copy">An intimate photo should come from the heart—not from a hurry. Slow down, choose a mood, and build a lighting plan that feels thoughtful, mutual and unmistakably yours.</p>
-        <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Open the private camera</button>
+        <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Start with the light plan</button>
         <small>Nothing is uploaded. Your photo stays on your device.</small>
       </div>
     </section>
 
-    <section class="lab" aria-label="Step one: create your light plan">
+    <nav class="flow-progress" aria-label="Photo flow">
+      <ol>
+        <li class="active" data-flow-indicator="1" aria-current="step"><span>1</span><div><b>Light</b><small>Build the mood</small></div></li>
+        <li data-flow-indicator="2"><span>2</span><div><b>Reflect</b><small>Consent & pause</small></div></li>
+        <li data-flow-indicator="3"><span>3</span><div><b>Photo</b><small>Take, review, share</small></div></li>
+      </ol>
+    </nav>
+
+    <section id="lightStep" class="lab flow-section active" data-flow-section="1" aria-label="Step one: create your light plan">
       <div class="preview-column">
         <div id="planView" class="studio-view">
           <div class="flow-heading"><span>STEP 1 · LIGHT</span><p>Shape the mood before you open the camera.</p></div>
@@ -96,50 +104,48 @@
 
         <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">01</span><div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div></div>
         <button id="copyButton" class="copy-button" type="button">Copy my light plan</button>
+        <button id="continueToPauseButton" class="flow-next-button" type="button">Continue to step 2 · Reflect</button>
         <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
       </aside>
     </section>
 
-    <section class="pause-section" aria-labelledby="pauseTitle">
+    <section id="pauseStep" class="pause-section flow-section" data-flow-section="2" aria-labelledby="pauseTitle">
       <div class="pause-orbit" aria-hidden="true"><span>♥</span></div>
       <div class="pause-copy">
         <p class="kicker">STEP 2 · THE PAUSE BEFORE THE PICTURE</p>
         <h2 id="pauseTitle">Let it come from the heart.</h2>
-        <p>A good intimate photo is not a reflex. Take one quiet minute to make sure it is wanted, considered and genuinely meant for the person receiving it.</p>
+        <p>A good intimate photo is not a reflex. Confirm the three essentials, then take fifteen quiet seconds before opening the camera.</p>
+        <div class="reflection-checks">
+          <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18+</b><small>Adults only</small></span></label>
+          <label><input id="cameraInviteCheck" type="checkbox"><span><b>Clearly invited</b><small>No surprise or pressure</small></span></label>
+          <label><input id="cameraTomorrowCheck" type="checkbox"><span><b>Still good tomorrow</b><small>Care, not impulse</small></span></label>
+        </div>
         <div id="pausePrompt" class="pause-prompt">“Was this photo clearly invited?”</div>
-        <button id="pauseButton" class="pause-button" type="button">Begin the 60-second pause</button>
+        <button id="pauseButton" class="pause-button" type="button" disabled>Check all three points first</button>
         <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
-        <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">No rush. The intention is part of the picture.</p>
+        <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">Complete the heart check to begin.</p>
+        <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 3 · Take the photo</button>
       </div>
     </section>
 
-    <section id="cameraView" class="camera-view camera-section-integrated" aria-labelledby="cameraTitle">
+    <section id="cameraView" class="camera-view camera-section-integrated flow-section" data-flow-section="3" aria-labelledby="cameraTitle">
       <div class="camera-intro">
         <p class="kicker">STEP 3 · PRIVATE CAMERA</p>
         <h2 id="cameraTitle">Now bring the plan into frame.</h2>
-        <p>Your chosen mood, temperature and light direction stay visible in the live viewfinder. The photo never leaves your device unless you choose to share it.</p>
-      </div>
-
-      <div class="camera-onboarding">
-        <div><span class="section-label">ONE LAST HEART CHECK</span><p>All three answers unlock both camera options.</p></div>
-        <div class="camera-consent">
-          <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18+</b><small>Adults only</small></span></label>
-          <label><input id="cameraInviteCheck" type="checkbox"><span><b>Clearly invited</b><small>No surprise</small></span></label>
-          <label><input id="cameraTomorrowCheck" type="checkbox"><span><b>Still good tomorrow</b><small>Care, not impulse</small></span></label>
-        </div>
+        <p>First use your phone camera—the most reliable option. Or open the live camera to keep the light plan visible in the viewfinder.</p>
       </div>
 
       <div id="cameraStage" class="camera-stage">
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
           <strong>Your light plan is ready</strong>
-          <p>Use the live camera for the full light overlay, or use your phone camera if live access is unavailable.</p>
+          <p>Take the photo with your phone, or choose the live viewfinder when you want the light overlay.</p>
           <div class="camera-entry-actions">
-            <button id="startCameraButton" class="camera-start" type="button" disabled>Open live camera + light plan</button>
-            <button id="fallbackCameraButton" class="camera-file-button" type="button" disabled>Use phone camera / choose photo</button>
+            <button id="fallbackCameraButton" class="camera-start" type="button" disabled>Take photo with my phone</button>
+            <button id="startCameraButton" class="camera-file-button" type="button" disabled>Use live camera + light overlay</button>
             <input id="cameraFileInput" type="file" accept="image/*" capture="user" hidden>
           </div>
-          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Confirm all three points to enable the camera.</p>
+          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Complete step 2 to unlock both camera options.</p>
         </div>
 
         <div id="cameraLive" class="camera-live" hidden>
@@ -193,20 +199,6 @@
       </div>
     </section>
 
-    <section class="safety-section" aria-labelledby="safetyTitle">
-      <div class="safety-copy">
-        <p class="kicker">BEFORE YOU SEND</p>
-        <h2 id="safetyTitle">The consent & privacy check.</h2>
-        <p>Only send an intimate photo when it has been explicitly invited. These choices remain in your browser.</p>
-      </div>
-      <div class="checklist">
-        <label><input type="checkbox"><span><b>It was clearly invited</b><small>No guessing, no surprise, no pressure.</small></span></label>
-        <label><input type="checkbox"><span><b>Everyone is an adult</b><small>All people involved are 18+ and freely consenting.</small></span></label>
-        <label><input type="checkbox"><span><b>Identifying details are handled</b><small>Face, tattoos, mail, mirrors, names and location.</small></span></label>
-        <label><input type="checkbox"><span><b>I would still feel good tomorrow</b><small>Send from confidence and care—not an impulse.</small></span></label>
-        <div class="privacy-meter"><span id="privacyFill"></span><p id="privacyText">0/4 checked</p></div>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -214,6 +206,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

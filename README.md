@@ -8,16 +8,14 @@ A romantic, privacy-first lighting guide for thoughtful adult intimate photos—
 
 The app runs directly in a modern browser. No Play Store or App Store is required.
 
-## Highlights
+## Guided flow
 
-- one continuous page: shape the light, pause and reflect, then take the photo;
-- a live private camera with the active light plan inside the viewfinder;
-- a phone-camera or photo-picker fallback when live camera access is unavailable;
-- local preview, retake, download and native device sharing;
-- room-specific light recipes and romantic presets;
-- explicit adult, invitation and “still good tomorrow” checks;
-- no photo upload, account or tracking;
-- installable as a PWA and available offline after the first visit.
+1. **Light** — choose the mood, room, direction, brightness, color and softness.
+2. **Reflect** — confirm the adult/consent checks and take a 15-second pause.
+3. **Photo** — use the reliable phone-camera button or the live camera with light-plan overlay.
+4. **Review and share** — retake, download or open the device share sheet.
+
+Photos remain on the device unless the user deliberately shares them. The app has no photo upload, account or tracking.
 
 ## Download
 

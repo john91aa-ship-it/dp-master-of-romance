@@ -153,50 +153,79 @@ copyButton.addEventListener('click', async () => {
   }
 });
 
-const checkboxes = [...document.querySelectorAll('.checklist input')];
-checkboxes.forEach(checkbox => checkbox.addEventListener('change', () => {
-  const checked = checkboxes.filter(item => item.checked).length;
-  document.querySelector('.privacy-meter').style.setProperty('--privacy', `${checked / checkboxes.length * 100}%`);
-  document.querySelector('#privacyText').textContent = checked === checkboxes.length ? 'Ready ✓' : `${checked}/4 checked`;
-}));
-
+const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
+const flowSections = [...document.querySelectorAll('[data-flow-section]')];
+const lightStep = document.querySelector('#lightStep');
+const pauseStep = document.querySelector('#pauseStep');
+const continueToPauseButton = document.querySelector('#continueToPauseButton');
+const continueToCameraButton = document.querySelector('#continueToCameraButton');
 const pauseButton = document.querySelector('#pauseButton');
 const pausePrompt = document.querySelector('#pausePrompt');
 const pauseFill = document.querySelector('#pauseFill');
 const pauseStatus = document.querySelector('#pauseStatus');
+const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
+const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
+const cameraTomorrowCheck = document.querySelector('#cameraTomorrowCheck');
+const reflectionChecks = [cameraAdultCheck, cameraInviteCheck, cameraTomorrowCheck];
 const pausePrompts = [
   '“Was this photo clearly invited?”',
   '“Am I making this with care—not urgency?”',
   '“Would I still feel good about sending it tomorrow?”',
-  '“Have I protected every identifying detail?”',
 ];
 let pauseTimer = null;
+let flowReady = false;
+
+function setFlowStep(step) {
+  flowIndicators.forEach((item, index) => {
+    const itemStep = index + 1;
+    item.classList.toggle('active', itemStep === step);
+    item.classList.toggle('complete', itemStep < step);
+    if (itemStep === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  flowSections.forEach(section => section.classList.toggle('active', Number(section.dataset.flowSection) === step));
+}
+
+function updateReflectionConsent() {
+  const ready = reflectionChecks.every(input => input.checked);
+  if (flowReady || pauseTimer) return;
+  pauseButton.disabled = !ready;
+  pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check all three points first';
+  pauseStatus.textContent = ready ? 'Ready when you are. The camera comes next.' : 'Complete the heart check to begin.';
+}
+
+continueToPauseButton.addEventListener('click', () => {
+  setFlowStep(2);
+  pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
+});
 
 pauseButton.addEventListener('click', () => {
   if (pauseTimer) return;
-  let seconds = 60;
+  let seconds = 15;
+  reflectionChecks.forEach(input => { input.disabled = true; });
   pauseButton.disabled = true;
   pauseButton.textContent = 'Stay with the moment';
   pauseFill.style.width = '0%';
   pauseStatus.textContent = 'Breathe. Good intention does not need to rush.';
   pauseTimer = setInterval(() => {
     seconds -= 1;
-    pauseFill.style.width = `${(60 - seconds) / 60 * 100}%`;
-    pausePrompt.textContent = pausePrompts[Math.min(3, Math.floor((60 - seconds) / 15))];
+    pauseFill.style.width = `${(15 - seconds) / 15 * 100}%`;
+    pausePrompt.textContent = pausePrompts[Math.min(2, Math.floor((15 - seconds) / 5))];
     pauseStatus.textContent = `${seconds} seconds — no rush.`;
     if (seconds <= 0) {
       clearInterval(pauseTimer);
       pauseTimer = null;
+      flowReady = true;
+      setCameraReady(true);
       pausePrompt.textContent = '“Now make it honest, beautiful and wanted.”';
-      pauseStatus.textContent = 'The pause is complete. Keep the same care when you choose whether to send.';
+      pauseStatus.textContent = 'Pause complete. Your camera is unlocked.';
       pauseButton.textContent = 'Pause complete ♥';
+      continueToCameraButton.hidden = false;
     }
   }, 1000);
 });
 
-const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
-const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
-const cameraTomorrowCheck = document.querySelector('#cameraTomorrowCheck');
 const startCameraButton = document.querySelector('#startCameraButton');
 const fallbackCameraButton = document.querySelector('#fallbackCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
@@ -235,17 +264,17 @@ function setCameraStatus(message) {
 }
 
 function openCameraStudio() {
-  cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
+  setFlowStep(1);
+  lightStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => continueToPauseButton.focus({ preventScroll: true }), 450);
 }
 
-function updateCameraConsent() {
-  const ready = cameraAdultCheck.checked && cameraInviteCheck.checked && cameraTomorrowCheck.checked;
+function setCameraReady(ready) {
   startCameraButton.disabled = !ready;
   fallbackCameraButton.disabled = !ready;
   setCameraStatus(ready
-    ? 'Ready. Choose the live camera or your phone camera.'
-    : 'Confirm all three points to enable the camera.');
+    ? 'Unlocked. Take a photo with your phone, or use the live light overlay.'
+    : 'Complete step 2 to unlock both camera options.');
 }
 
 function updateCameraGuide() {
@@ -271,7 +300,7 @@ function stopCamera() {
 }
 
 async function openCamera() {
-  if (!cameraAdultCheck.checked || !cameraInviteCheck.checked || !cameraTomorrowCheck.checked) return;
+  if (!flowReady) return;
   if (!navigator.mediaDevices?.getUserMedia) {
     setCameraStatus('Live camera is unavailable here. Use “phone camera / choose photo” instead.');
     return;
@@ -359,6 +388,7 @@ function takePhoto() {
   cameraOverlay.hidden = true;
   liveControls.hidden = true;
   captureControls.hidden = false;
+  setFlowStep(3);
   setCameraStatus('Looks good? Download it or open your device share sheet.');
 }
 
@@ -390,6 +420,7 @@ async function loadPhotoFile(file) {
     captureControls.hidden = false;
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
+    setFlowStep(3);
     setCameraStatus('Photo ready. Review it, then download or share when it feels right.');
   } catch {
     setCameraStatus('That photo could not be opened. Please choose another one.');
@@ -458,8 +489,13 @@ async function sharePhoto() {
   }
 }
 
-[cameraAdultCheck, cameraInviteCheck, cameraTomorrowCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
+reflectionChecks.forEach(input => input.addEventListener('change', updateReflectionConsent));
 document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
+continueToCameraButton.addEventListener('click', () => {
+  setFlowStep(3);
+  cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => fallbackCameraButton.focus({ preventScroll: true }), 450);
+});
 startCameraButton.addEventListener('click', openCamera);
 fallbackCameraButton.addEventListener('click', () => cameraFileInput.click());
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
@@ -486,4 +522,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
+setFlowStep(1);
+setCameraReady(false);
+updateReflectionConsent();
 updateVisuals();
