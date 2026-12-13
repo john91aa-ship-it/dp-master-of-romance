@@ -191,7 +191,7 @@ function updateReflectionConsent() {
   if (flowReady || pauseTimer) return;
   pauseButton.disabled = !ready;
   pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check all three points first';
-  pauseStatus.textContent = ready ? 'Ready when you are. The camera comes next.' : 'Complete the heart check to begin.';
+  pauseStatus.textContent = ready ? 'Ready when you are. Your private e-card comes next.' : 'Complete the heart check to begin.';
 }
 
 continueToPauseButton.addEventListener('click', () => {
@@ -229,6 +229,9 @@ pauseButton.addEventListener('click', () => {
 const startCameraButton = document.querySelector('#startCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
 const recipientInput = document.querySelector('#recipientInput');
+const messageInput = document.querySelector('#messageInput');
+const ecardMessagePreview = document.querySelector('#ecardMessagePreview');
+const ecardRecipientPreview = document.querySelector('#ecardRecipientPreview');
 const cameraRecipientPreview = document.querySelector('#cameraRecipientPreview');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
@@ -260,11 +263,15 @@ let cameraStream = null;
 let facingMode = 'user';
 let capturedDataUrl = null;
 let captureSource = null;
-let capturedFileName = 'dp-master-of-romance.jpg';
+let capturedFileName = 'dp-master-of-romance-ecard.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
+}
+
+function currentMessage() {
+  return messageInput.value.trim().replace(/\s+/g, ' ') || 'Made slowly, with care, and just for you.';
 }
 
 function photoTimestamp() {
@@ -286,14 +293,40 @@ function fitStampText(context, text, maxWidth) {
   return `${shortened}…`;
 }
 
+function wrapCardText(context, text, maxWidth, maxLines = 2) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  words.forEach(word => {
+    const candidate = line ? `${line} ${word}` : word;
+    if (context.measureText(candidate).width <= maxWidth || !line) {
+      line = candidate;
+      return;
+    }
+    lines.push(line);
+    line = word;
+  });
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    const visible = lines.slice(0, maxLines);
+    visible[maxLines - 1] = fitStampText(context, `${visible[maxLines - 1]} ${lines.slice(maxLines).join(' ')}`, maxWidth);
+    return visible;
+  }
+  return lines;
+}
+
 function drawPhotoStamp(context, width, height) {
   const recipient = currentRecipient();
+  const message = currentMessage();
   const timestamp = photoTimestamp();
   const padding = Math.max(20, Math.round(width * .025));
   const titleSize = Math.max(22, Math.round(width * .032));
   const metaSize = Math.max(16, Math.round(width * .021));
+  const messageSize = Math.max(17, Math.round(width * .023));
   let policySize = Math.max(12, Math.round(width * .015));
-  const boxHeight = titleSize + metaSize * 2 + policySize + padding * 3.05;
+  const headerSize = Math.max(11, Math.round(width * .014));
+  const messageLineHeight = messageSize * 1.28;
+  const boxHeight = titleSize + messageLineHeight * 2 + metaSize * 2 + policySize + padding * 3.65;
   const boxWidth = width - padding * 2;
   const x = padding;
   const y = height - boxHeight - padding;
@@ -301,24 +334,56 @@ function drawPhotoStamp(context, width, height) {
   context.save();
   context.filter = 'none';
   context.globalCompositeOperation = 'source-over';
-  context.fillStyle = 'rgba(20, 12, 18, .78)';
+  const vignette = context.createLinearGradient(0, 0, 0, height);
+  vignette.addColorStop(0, 'rgba(20, 12, 18, .2)');
+  vignette.addColorStop(.52, 'rgba(20, 12, 18, 0)');
+  vignette.addColorStop(1, 'rgba(20, 12, 18, .55)');
+  context.fillStyle = vignette;
+  context.fillRect(0, 0, width, height);
+
+  const frameInset = Math.max(10, Math.round(width * .012));
+  context.strokeStyle = 'rgba(255, 208, 163, .9)';
+  context.lineWidth = Math.max(4, Math.round(width * .005));
+  context.strokeRect(frameInset, frameInset, width - frameInset * 2, height - frameInset * 2);
+  context.strokeStyle = 'rgba(255, 255, 255, .28)';
+  context.lineWidth = Math.max(1, Math.round(width * .0015));
+  context.strokeRect(frameInset * 1.65, frameInset * 1.65, width - frameInset * 3.3, height - frameInset * 3.3);
+
+  context.fillStyle = 'rgba(20, 12, 18, .86)';
   context.beginPath();
   if (typeof context.roundRect === 'function') context.roundRect(x, y, boxWidth, boxHeight, Math.max(14, width * .014));
   else context.rect(x, y, boxWidth, boxHeight);
   context.fill();
 
+  context.strokeStyle = 'rgba(255, 208, 163, .48)';
+  context.lineWidth = Math.max(1, Math.round(width * .0015));
+  context.stroke();
+
+  context.fillStyle = '#e8768a';
+  context.font = `900 ${headerSize}px system-ui, sans-serif`;
+  context.fillText('PRIVATE ECARD · DP MASTER OF ROMANCE', x + padding, y + padding + headerSize);
+
   context.fillStyle = '#ffd0a3';
   context.font = `700 ${titleSize}px "Apple Color Emoji", "Segoe UI Emoji", system-ui, sans-serif`;
   context.textBaseline = 'alphabetic';
-  context.fillText('From the heart ❤️', x + padding, y + padding + titleSize);
+  const titleY = y + padding + headerSize + titleSize + padding * .35;
+  context.fillText('From the heart ❤️', x + padding, titleY);
+
+  context.fillStyle = '#fff8f1';
+  context.font = `italic 500 ${messageSize}px Georgia, serif`;
+  const messageLines = wrapCardText(context, message, boxWidth - padding * 2, 2);
+  const messageY = titleY + messageLineHeight + padding * .35;
+  messageLines.forEach((line, index) => context.fillText(line, x + padding, messageY + index * messageLineHeight));
+  const messageRows = Math.max(2, messageLines.length);
 
   context.fillStyle = '#fff8f1';
   context.font = `700 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, y + padding + titleSize + metaSize + padding * .55);
+  const recipientY = messageY + messageRows * messageLineHeight + padding * .35;
+  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, recipientY);
 
-  context.fillStyle = '#fff8f1';
+  context.fillStyle = '#d7c7d0';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(timestamp, x + padding, y + padding + titleSize + metaSize * 2 + padding * .95);
+  context.fillText(timestamp, x + padding, recipientY + metaSize + padding * .42);
 
   const policyLabel = `Policy: ${POLICY_URL}`;
   context.font = `500 ${policySize}px system-ui, sans-serif`;
@@ -328,10 +393,26 @@ function drawPhotoStamp(context, width, height) {
   }
   context.fillStyle = '#f4d6a2';
   context.fillText(policyLabel, x + padding, y + boxHeight - padding * .55);
+
+  const sealRadius = Math.max(24, Math.round(width * .035));
+  const sealX = x + boxWidth - padding - sealRadius;
+  const sealY = y + padding + titleSize * .95;
+  context.beginPath();
+  context.fillStyle = '#8f2f47';
+  context.arc(sealX, sealY, sealRadius, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = 'rgba(255,208,163,.72)';
+  context.lineWidth = Math.max(2, width * .002);
+  context.stroke();
+  context.fillStyle = '#ffd0a3';
+  context.font = `700 ${Math.round(sealRadius * .85)}px Georgia, serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('♥', sealX, sealY + sealRadius * .05);
   context.restore();
 
   const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
-  capturedFileName = `dp-for-${safeRecipient}.jpg`;
+  capturedFileName = `ecard-for-${safeRecipient}.jpg`;
 }
 
 function loadImage(dataUrl) {
@@ -353,8 +434,8 @@ function updateShareAvailability() {
   unlockShareButton.hidden = flowReady;
   if (capturedDataUrl) {
     setCameraStatus(flowReady
-      ? 'The wait is complete. You can now download or share this photo.'
-      : 'Photo ready. Complete the 15-second wait before sharing.');
+      ? 'The wait is complete. You can now download or share this e-card.'
+      : 'E-card ready. Complete the 15-second wait before sharing.');
   }
 }
 
@@ -570,7 +651,7 @@ function closeCamera() {
   document.body.classList.remove('camera-active');
   capturedDataUrl = null;
   captureSource = null;
-  capturedFileName = 'dp-master-of-romance.jpg';
+  capturedFileName = 'dp-master-of-romance-ecard.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
   animatedStamp.hidden = true;
@@ -595,8 +676,8 @@ async function sharePhoto() {
     const file = new File([blob], capturedFileName, { type: 'image/jpeg' });
     const shareData = {
       files: [file],
-      title: 'DP Master of Romance',
-      text: `From the heart ❤️ — made with care for ${currentRecipient()}. Policy: ${POLICY_URL}`,
+      title: 'A private e-card from the heart',
+      text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}. Policy: ${POLICY_URL}`,
     };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -609,10 +690,10 @@ async function sharePhoto() {
     link.href = capturedDataUrl;
     link.download = file.name;
     link.click();
-    setCameraStatus('Direct sharing is unavailable here, so the photo was downloaded.');
+      setCameraStatus('Direct sharing is unavailable here, so the e-card was downloaded.');
   } catch (error) {
     if (error.name !== 'AbortError') {
-      setCameraStatus('Sharing did not work. You can still download the photo.');
+      setCameraStatus('Sharing did not work. You can still download the e-card.');
     }
   }
 }
@@ -634,6 +715,10 @@ startCameraButton.addEventListener('click', openCamera);
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
 recipientInput.addEventListener('input', () => {
   cameraRecipientPreview.textContent = `For: ${currentRecipient()}`;
+  ecardRecipientPreview.textContent = `For: ${currentRecipient()}`;
+});
+messageInput.addEventListener('input', () => {
+  ecardMessagePreview.textContent = currentMessage();
 });
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <header class="topbar">
@@ -42,7 +42,7 @@
       <ol>
         <li class="active" data-flow-indicator="1" aria-current="step"><span>1</span><div><b>Light</b><small>Build the mood</small></div></li>
         <li data-flow-indicator="2"><span>2</span><div><b>Reflect</b><small>Consent & pause</small></div></li>
-        <li data-flow-indicator="3"><span>3</span><div><b>Photo</b><small>Take, review, share</small></div></li>
+        <li data-flow-indicator="3"><span>3</span><div><b>E-card</b><small>Create, review, share</small></div></li>
       </ol>
     </nav>
 
@@ -124,25 +124,34 @@
         <button id="pauseButton" class="pause-button" type="button" disabled>Check all three points first</button>
         <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
         <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">Complete the heart check to begin.</p>
-        <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 3 · Take the photo</button>
+        <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 3 · Create the e-card</button>
       </div>
     </section>
 
     <section id="cameraView" class="camera-view camera-section-integrated flow-section" data-flow-section="3" aria-labelledby="cameraTitle">
       <div class="camera-intro">
-        <p class="kicker">STEP 3 · PRIVATE CAMERA</p>
-        <h2 id="cameraTitle">Now bring the plan into frame.</h2>
-        <p>First use your phone camera—the most reliable option. Or open the live camera to keep the light plan visible in the viewfinder.</p>
+        <p class="kicker">STEP 3 · PRIVATE ECARD</p>
+        <h2 id="cameraTitle">Turn the moment into a card.</h2>
+        <p>Add a message, take or choose a photo, and the app builds one private e-card. Use the live camera when you want the light plan visible in the viewfinder.</p>
       </div>
 
       <div id="cameraStage" class="camera-stage">
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
-          <strong>Your light plan is ready</strong>
-          <p>Take the photo with your phone, or choose the live viewfinder when you want the light overlay.</p>
+          <strong>Your private e-card starts here</strong>
+          <p>Write the note first, then take the photo with your phone or use the live viewfinder with its light overlay.</p>
           <div class="photo-stamp-settings">
-            <label for="recipientInput"><span>WHO IS THIS FOR?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
-            <p>The recipient and your local date and time are stamped onto the photo when it is made.</p>
+            <div class="ecard-fields">
+              <label for="recipientInput"><span>WHO IS THIS FOR?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
+              <label for="messageInput"><span>YOUR CARD MESSAGE</span><textarea id="messageInput" maxlength="120" rows="3" placeholder="Made slowly, with care, and just for you."></textarea></label>
+            </div>
+            <div class="ecard-mini-preview" aria-live="polite">
+              <small>PRIVATE ECARD</small>
+              <strong>From the heart ❤️</strong>
+              <p id="ecardMessagePreview">Made slowly, with care, and just for you.</p>
+              <span id="ecardRecipientPreview">For: Someone special</span>
+            </div>
+            <p>Your message, recipient, local date, time and policy link are built into the finished card.</p>
           </div>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
@@ -156,7 +165,7 @@
 
         <div id="cameraLive" class="camera-live" hidden>
           <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
-          <img id="capturedImage" alt="Your locally captured photo" hidden>
+          <img id="capturedImage" alt="Your locally created private e-card" hidden>
           <canvas id="cameraCanvas" hidden></canvas>
 
           <div id="animatedStamp" class="animated-stamp" hidden aria-hidden="true">
@@ -190,9 +199,9 @@
 
           <div id="captureControls" class="camera-controls capture-controls" hidden>
             <button id="retakeButton" type="button">Retake</button>
-            <button id="downloadPhotoButton" class="download-photo" type="button">Download</button>
+            <button id="downloadPhotoButton" class="download-photo" type="button">Download card</button>
             <button id="unlockShareButton" class="unlock-share" type="button">Complete wait</button>
-            <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share photo</button>
+            <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share e-card</button>
             <button id="closeCaptureButton" type="button">Close</button>
           </div>
         </div>
@@ -219,6 +228,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
