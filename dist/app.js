@@ -155,8 +155,10 @@ copyButton.addEventListener('click', async () => {
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
+const cardStep = document.querySelector('#cardStep');
 const lightStep = document.querySelector('#lightStep');
 const pauseStep = document.querySelector('#pauseStep');
+const continueToLightButton = document.querySelector('#continueToLightButton');
 const continueToPauseButton = document.querySelector('#continueToPauseButton');
 const continueToCameraButton = document.querySelector('#continueToCameraButton');
 const pauseButton = document.querySelector('#pauseButton');
@@ -183,7 +185,12 @@ function setFlowStep(step) {
     if (itemStep === step) item.setAttribute('aria-current', 'step');
     else item.removeAttribute('aria-current');
   });
-  flowSections.forEach(section => section.classList.toggle('active', Number(section.dataset.flowSection) === step));
+  flowSections.forEach(section => {
+    const sectionStep = Number(section.dataset.flowSection);
+    section.classList.toggle('active', sectionStep === step);
+    section.classList.toggle('complete', sectionStep < step);
+    section.hidden = sectionStep > step;
+  });
 }
 
 function updateReflectionConsent() {
@@ -191,11 +198,17 @@ function updateReflectionConsent() {
   if (flowReady || pauseTimer) return;
   pauseButton.disabled = !ready;
   pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check all three points first';
-  pauseStatus.textContent = ready ? 'Ready when you are. Your private e-card comes next.' : 'Complete the heart check to begin.';
+  pauseStatus.textContent = ready ? 'Ready when you are. The photo and envelope reveal come next.' : 'Complete the heart check to begin.';
 }
 
-continueToPauseButton.addEventListener('click', () => {
+continueToLightButton.addEventListener('click', () => {
   setFlowStep(2);
+  lightStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => brightnessRange.focus({ preventScroll: true }), 450);
+});
+
+continueToPauseButton.addEventListener('click', () => {
+  setFlowStep(3);
   pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
 });
@@ -229,9 +242,11 @@ pauseButton.addEventListener('click', () => {
 const startCameraButton = document.querySelector('#startCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
 const recipientInput = document.querySelector('#recipientInput');
+const senderInput = document.querySelector('#senderInput');
 const messageInput = document.querySelector('#messageInput');
 const ecardMessagePreview = document.querySelector('#ecardMessagePreview');
 const ecardRecipientPreview = document.querySelector('#ecardRecipientPreview');
+const ecardSenderPreview = document.querySelector('#ecardSenderPreview');
 const cameraRecipientPreview = document.querySelector('#cameraRecipientPreview');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
@@ -239,6 +254,9 @@ const cameraLive = document.querySelector('#cameraLive');
 const cameraVideo = document.querySelector('#cameraVideo');
 const capturedImage = document.querySelector('#capturedImage');
 const cameraCanvas = document.querySelector('#cameraCanvas');
+const ecardEnvelope = document.querySelector('#ecardEnvelope');
+const envelopeRecipient = document.querySelector('#envelopeRecipient');
+const openEcardButton = document.querySelector('#openEcardButton');
 const animatedStamp = document.querySelector('#animatedStamp');
 const cameraOverlay = document.querySelector('#cameraOverlay');
 const liveControls = document.querySelector('#liveControls');
@@ -263,11 +281,16 @@ let cameraStream = null;
 let facingMode = 'user';
 let capturedDataUrl = null;
 let captureSource = null;
+let ecardOpened = false;
 let capturedFileName = 'dp-master-of-romance-ecard.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
+}
+
+function currentSender() {
+  return senderInput.value.trim().replace(/\s+/g, ' ') || 'Someone who cares';
 }
 
 function currentMessage() {
@@ -317,6 +340,7 @@ function wrapCardText(context, text, maxWidth, maxLines = 2) {
 
 function drawPhotoStamp(context, width, height) {
   const recipient = currentRecipient();
+  const sender = currentSender();
   const message = currentMessage();
   const timestamp = photoTimestamp();
   const padding = Math.max(20, Math.round(width * .025));
@@ -379,7 +403,7 @@ function drawPhotoStamp(context, width, height) {
   context.fillStyle = '#fff8f1';
   context.font = `700 ${metaSize}px system-ui, sans-serif`;
   const recipientY = messageY + messageRows * messageLineHeight + padding * .35;
-  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, recipientY);
+  context.fillText(fitStampText(context, `For: ${recipient} · From: ${sender}`, boxWidth - padding * 2), x + padding, recipientY);
 
   context.fillStyle = '#d7c7d0';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
@@ -430,11 +454,12 @@ function setCameraStatus(message) {
 }
 
 function updateShareAvailability() {
-  sharePhotoButton.disabled = !flowReady;
+  sharePhotoButton.disabled = !flowReady || !ecardOpened;
   unlockShareButton.hidden = flowReady;
   if (capturedDataUrl) {
-    setCameraStatus(flowReady
-      ? 'The wait is complete. You can now download or share this e-card.'
+    if (!ecardOpened) setCameraStatus('Your e-card is sealed. Open the envelope to review it.');
+    else setCameraStatus(flowReady
+      ? 'The envelope is open. You can now download or share this e-card.'
       : 'E-card ready. Complete the 15-second wait before sharing.');
   }
 }
@@ -453,10 +478,43 @@ animatedStamp.addEventListener('animationend', event => {
   animatedStamp.classList.remove('play');
 });
 
+function finishEcardReveal() {
+  ecardOpened = true;
+  ecardEnvelope.hidden = true;
+  ecardEnvelope.classList.remove('opening');
+  captureControls.hidden = false;
+  playStampAnimation();
+  updateShareAvailability();
+}
+
+function showEnvelopeReveal() {
+  ecardOpened = false;
+  envelopeRecipient.textContent = currentRecipient();
+  ecardEnvelope.classList.remove('opening');
+  ecardEnvelope.hidden = false;
+  captureControls.hidden = true;
+  updateShareAvailability();
+}
+
+openEcardButton.addEventListener('click', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finishEcardReveal();
+    return;
+  }
+  ecardEnvelope.classList.add('opening');
+  openEcardButton.disabled = true;
+});
+
+ecardEnvelope.addEventListener('animationend', event => {
+  if (event.animationName !== 'envelope-scene-away') return;
+  openEcardButton.disabled = false;
+  finishEcardReveal();
+});
+
 function openCameraStudio() {
   setFlowStep(1);
-  lightStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => continueToPauseButton.focus({ preventScroll: true }), 450);
+  cardStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => recipientInput.focus({ preventScroll: true }), 450);
 }
 
 function updateCameraGuide() {
@@ -520,6 +578,9 @@ async function openCamera() {
     cameraLive.classList.toggle('mirror', facingMode === 'user');
     cameraVideo.hidden = false;
     capturedImage.hidden = true;
+    ecardEnvelope.hidden = true;
+    ecardEnvelope.classList.remove('opening');
+    ecardOpened = false;
     animatedStamp.hidden = true;
     animatedStamp.classList.remove('play');
     cameraOverlay.hidden = false;
@@ -573,10 +634,8 @@ function takePhoto() {
   cameraVideo.hidden = true;
   cameraOverlay.hidden = true;
   liveControls.hidden = true;
-  captureControls.hidden = false;
-  playStampAnimation();
-  setFlowStep(3);
-  updateShareAvailability();
+  showEnvelopeReveal();
+  setFlowStep(4);
 }
 
 function readPhotoFile(file) {
@@ -614,13 +673,11 @@ async function loadPhotoFile(file) {
     cameraVideo.hidden = true;
     cameraOverlay.hidden = true;
     liveControls.hidden = true;
-    captureControls.hidden = false;
-    playStampAnimation();
+    showEnvelopeReveal();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
-    setFlowStep(3);
-    updateShareAvailability();
+    setFlowStep(4);
   } catch {
     setCameraStatus('That photo could not be opened. Please choose another one.');
   }
@@ -634,6 +691,9 @@ function retakePhoto() {
     return;
   }
   capturedImage.hidden = true;
+  ecardEnvelope.hidden = true;
+  ecardEnvelope.classList.remove('opening');
+  ecardOpened = false;
   animatedStamp.hidden = true;
   animatedStamp.classList.remove('play');
   capturedImage.removeAttribute('src');
@@ -654,6 +714,9 @@ function closeCamera() {
   capturedFileName = 'dp-master-of-romance-ecard.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
+  ecardEnvelope.hidden = true;
+  ecardEnvelope.classList.remove('opening');
+  ecardOpened = false;
   animatedStamp.hidden = true;
   animatedStamp.classList.remove('play');
   capturedImage.removeAttribute('src');
@@ -667,7 +730,11 @@ function closeCamera() {
 async function sharePhoto() {
   if (!capturedDataUrl) return;
   if (!flowReady) {
-    setCameraStatus('Complete the 15-second wait in step 2 before sharing.');
+    setCameraStatus('Complete the 15-second wait in step 3 before sharing.');
+    return;
+  }
+  if (!ecardOpened) {
+    setCameraStatus('Open the envelope and review the e-card before sharing.');
     return;
   }
 
@@ -677,7 +744,7 @@ async function sharePhoto() {
     const shareData = {
       files: [file],
       title: 'A private e-card from the heart',
-      text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}. Policy: ${POLICY_URL}`,
+      text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
     };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -700,13 +767,9 @@ async function sharePhoto() {
 
 reflectionChecks.forEach(input => input.addEventListener('change', updateReflectionConsent));
 document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
-document.querySelectorAll('[data-camera-jump]').forEach(button => button.addEventListener('click', () => {
-  setFlowStep(3);
-  cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
-}));
+document.querySelectorAll('[data-camera-jump]').forEach(button => button.addEventListener('click', openCameraStudio));
 continueToCameraButton.addEventListener('click', () => {
-  setFlowStep(3);
+  setFlowStep(4);
   cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (capturedDataUrl) document.body.classList.add('camera-active');
   window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
@@ -716,6 +779,10 @@ cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.f
 recipientInput.addEventListener('input', () => {
   cameraRecipientPreview.textContent = `For: ${currentRecipient()}`;
   ecardRecipientPreview.textContent = `For: ${currentRecipient()}`;
+  envelopeRecipient.textContent = currentRecipient();
+});
+senderInput.addEventListener('input', () => {
+  ecardSenderPreview.textContent = `From: ${currentSender()}`;
 });
 messageInput.addEventListener('input', () => {
   ecardMessagePreview.textContent = currentMessage();
@@ -730,7 +797,7 @@ closeCameraButton.addEventListener('click', closeCamera);
 closeCaptureButton.addEventListener('click', closeCamera);
 unlockShareButton.addEventListener('click', () => {
   document.body.classList.remove('camera-active');
-  setFlowStep(2);
+  setFlowStep(3);
   pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const firstUnchecked = reflectionChecks.find(input => !input.checked);
   window.setTimeout(() => (firstUnchecked || pauseButton).focus({ preventScroll: true }), 450);

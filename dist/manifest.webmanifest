@@ -1,7 +1,7 @@
 {
   "name": "DP Master of Romance",
   "short_name": "DP Romance",
-  "description": "A romantic lighting guide for thoughtful adult intimate photos.",
+  "description": "A private romantic e-card with thoughtful lighting, consent and an unhurried photo flow.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
