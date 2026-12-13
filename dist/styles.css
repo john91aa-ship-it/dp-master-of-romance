@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; background: radial-gradient(circle at 85% -10%, rgba(232,118,138,.16), transparent 34rem), var(--bg); }
 button, select, input { font: inherit; }
@@ -43,6 +44,7 @@ main { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
 .flow-progress li.active > span { color: #28151f; border-color: var(--warm); background: var(--warm); }
 .flow-progress li.complete { color: #b7a9b5; }
 .flow-progress li.complete > span { color: #10251c; border-color: #55e39e; background: #55e39e; }
+.camera-active .flow-progress { opacity: 0; transform: translateY(calc(-100% - 20px)); pointer-events: none; }
 .flow-section { scroll-margin-top: 174px; transition: opacity .25s, border-color .25s; }
 .flow-section:not(.active) { opacity: .78; }
 .hero { min-height: 410px; padding: clamp(68px, 10vw, 120px) 0 70px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 80px; align-items: end; }
@@ -183,7 +185,7 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-live > img[hidden], .camera-live video[hidden] { display: none; }
 .camera-overlay { position: absolute; inset: 0; pointer-events: none; }
 .camera-grid { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, rgba(255,255,255,.13) 33.2%, transparent 33.4%, transparent 66%, rgba(255,255,255,.13) 66.2%, transparent 66.4%), linear-gradient(0deg, transparent 33%, rgba(255,255,255,.13) 33.2%, transparent 33.4%, transparent 66%, rgba(255,255,255,.13) 66.2%, transparent 66.4%); opacity: .48; }
-.light-guide { position: absolute; top: 16%; left: var(--camera-guide-x, 12%); display: grid; justify-items: center; gap: 6px; transform: translateX(-50%); transition: left .3s; }
+.light-guide { position: absolute; top: 16%; left: clamp(72px, var(--camera-guide-x, 12%), calc(100% - 72px)); display: grid; justify-items: center; gap: 6px; transform: translateX(-50%); transition: left .3s; }
 .light-guide span { width: 44px; height: 44px; border: 1px solid rgba(var(--camera-light-color, 255,220,180),.9); border-radius: 50%; background: rgba(var(--camera-light-color, 255,220,180),.18); box-shadow: 0 0 44px rgba(var(--camera-light-color, 255,220,180),.85); }
 .light-guide b { color: white; font-size: .55rem; letter-spacing: .12em; text-shadow: 0 2px 6px #000; }
 .camera-plan-chip { position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: flex-end; gap: 6px; }
@@ -195,8 +197,9 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-live-status { position: absolute; z-index: 4; left: 50%; bottom: 92px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; color: white; text-align: center; text-shadow: 0 2px 6px #000; font-size: .66rem; font-weight: 750; }
 .camera-controls { position: absolute; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(12,9,13,.72); backdrop-filter: blur(16px); }
 .camera-controls button { min-width: 62px; border: 0; color: white; background: transparent; font-size: .73rem; font-weight: 800; cursor: pointer; }
-.camera-controls .shutter { min-width: 60px; width: 60px; height: 60px; display: grid; place-items: center; border: 2px solid white; border-radius: 50%; }
-.shutter span { width: 46px; height: 46px; border-radius: 50%; background: white; transition: transform .12s; }
+.camera-controls .shutter { min-width: 126px; width: auto; height: 56px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 6px 15px; border: 2px solid white; border-radius: 999px; color: #28151f; background: white; }
+.shutter span { width: 34px; height: 34px; flex: 0 0 auto; border: 3px solid #28151f; border-radius: 50%; background: var(--orange); transition: transform .12s; }
+.shutter b { color: #28151f; font-size: .78rem; }
 .shutter:active span { transform: scale(.86); }
 .camera-controls .download-photo { min-width: 126px; padding: 11px 14px; border-radius: 999px; color: #26161d; background: var(--warm); }
 .camera-controls .share-photo { min-width: 110px; padding: 11px 14px; border-radius: 999px; color: white; background: var(--orange); }

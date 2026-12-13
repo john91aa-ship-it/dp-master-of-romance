@@ -324,6 +324,7 @@ async function openCamera() {
     await cameraVideo.play();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
+    document.body.classList.add('camera-active');
     cameraLive.classList.toggle('mirror', facingMode === 'user');
     cameraVideo.hidden = false;
     capturedImage.hidden = true;
@@ -409,6 +410,7 @@ async function loadPhotoFile(file) {
     captureControls.hidden = false;
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
+    document.body.classList.add('camera-active');
     setFlowStep(3);
     setCameraStatus('Photo ready. Review it, then download or share when it feels right.');
   } catch {
@@ -436,6 +438,7 @@ function retakePhoto() {
 
 function closeCamera() {
   stopCamera();
+  document.body.classList.remove('camera-active');
   capturedDataUrl = null;
   capturedFile = null;
   cameraFileInput.value = '';
