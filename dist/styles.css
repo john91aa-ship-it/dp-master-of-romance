@@ -172,6 +172,9 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-placeholder p { max-width: 310px; color: var(--muted); font-size: .82rem; line-height: 1.55; margin: 9px 0 0; }
 .camera-entry-actions { width: min(100%, 560px); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 22px; }
 .camera-entry-actions .camera-start { max-width: none; }
+.camera-file-launch { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.camera-file-launch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.camera-file-launch:focus-within { outline: 3px solid var(--lime); outline-offset: 3px; }
 .camera-file-button { width: 100%; padding: 14px 18px; border: 1px solid var(--warm); border-radius: 11px; color: var(--warm); background: rgba(255,208,163,.06); font-weight: 900; cursor: pointer; }
 .camera-file-button:disabled { border-color: #413442; color: #756a72; background: transparent; cursor: not-allowed; }
 .camera-live { position: relative; min-height: 610px; overflow: hidden; background: #08070a; }

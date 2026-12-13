@@ -217,7 +217,6 @@ pauseButton.addEventListener('click', () => {
       clearInterval(pauseTimer);
       pauseTimer = null;
       flowReady = true;
-      setCameraReady(true);
       pausePrompt.textContent = '“Now make it honest, beautiful and wanted.”';
       pauseStatus.textContent = 'Pause complete. Your camera is unlocked.';
       pauseButton.textContent = 'Pause complete ♥';
@@ -227,7 +226,6 @@ pauseButton.addEventListener('click', () => {
 });
 
 const startCameraButton = document.querySelector('#startCameraButton');
-const fallbackCameraButton = document.querySelector('#fallbackCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
@@ -269,14 +267,6 @@ function openCameraStudio() {
   window.setTimeout(() => continueToPauseButton.focus({ preventScroll: true }), 450);
 }
 
-function setCameraReady(ready) {
-  startCameraButton.disabled = !ready;
-  fallbackCameraButton.disabled = !ready;
-  setCameraStatus(ready
-    ? 'Unlocked. Take a photo with your phone, or use the live light overlay.'
-    : 'Complete step 2 to unlock both camera options.');
-}
-
 function updateCameraGuide() {
   if (!cameraLive) return;
   const warmth = Number(warmthRange.value);
@@ -300,7 +290,6 @@ function stopCamera() {
 }
 
 async function openCamera() {
-  if (!flowReady) return;
   if (!navigator.mediaDevices?.getUserMedia) {
     setCameraStatus('Live camera is unavailable here. Use “phone camera / choose photo” instead.');
     return;
@@ -491,13 +480,17 @@ async function sharePhoto() {
 
 reflectionChecks.forEach(input => input.addEventListener('change', updateReflectionConsent));
 document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
+document.querySelectorAll('[data-camera-jump]').forEach(button => button.addEventListener('click', () => {
+  setFlowStep(3);
+  cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
+}));
 continueToCameraButton.addEventListener('click', () => {
   setFlowStep(3);
   cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => fallbackCameraButton.focus({ preventScroll: true }), 450);
+  window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
 });
 startCameraButton.addEventListener('click', openCamera);
-fallbackCameraButton.addEventListener('click', () => cameraFileInput.click());
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
@@ -523,6 +516,5 @@ if ('serviceWorker' in navigator) {
 }
 
 setFlowStep(1);
-setCameraReady(false);
 updateReflectionConsent();
 updateVisuals();

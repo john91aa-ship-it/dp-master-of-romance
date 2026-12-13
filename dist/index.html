@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +21,7 @@
     </a>
     <div class="topbar-actions">
       <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
-      <button class="top-camera-button" type="button" data-camera-entry>Start the flow</button>
+      <button class="top-camera-button" type="button" data-camera-jump>Open camera</button>
     </div>
   </header>
 
@@ -141,11 +141,13 @@
           <strong>Your light plan is ready</strong>
           <p>Take the photo with your phone, or choose the live viewfinder when you want the light overlay.</p>
           <div class="camera-entry-actions">
-            <button id="fallbackCameraButton" class="camera-start" type="button" disabled>Take photo with my phone</button>
-            <button id="startCameraButton" class="camera-file-button" type="button" disabled>Use live camera + light overlay</button>
-            <input id="cameraFileInput" type="file" accept="image/*" capture="user" hidden>
+            <label class="camera-start camera-file-launch" for="cameraFileInput">
+              <span>Take or choose a photo</span>
+              <input id="cameraFileInput" type="file" accept="image/*" capture="user">
+            </label>
+            <button id="startCameraButton" class="camera-file-button" type="button">Use live camera + light overlay</button>
           </div>
-          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Complete step 2 to unlock both camera options.</p>
+          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">The camera is ready. Allow camera access when your browser asks.</p>
         </div>
 
         <div id="cameraLive" class="camera-live" hidden>
@@ -206,6 +208,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
