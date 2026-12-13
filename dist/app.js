@@ -292,7 +292,7 @@ function drawPhotoStamp(context, width, height) {
   const titleSize = Math.max(22, Math.round(width * .032));
   const metaSize = Math.max(16, Math.round(width * .021));
   let policySize = Math.max(12, Math.round(width * .015));
-  const boxHeight = titleSize + metaSize + policySize + padding * 2.45;
+  const boxHeight = titleSize + metaSize * 2 + policySize + padding * 3.05;
   const boxWidth = width - padding * 2;
   const x = padding;
   const y = height - boxHeight - padding;
@@ -307,13 +307,17 @@ function drawPhotoStamp(context, width, height) {
   context.fill();
 
   context.fillStyle = '#ffd0a3';
-  context.font = `700 ${titleSize}px system-ui, sans-serif`;
+  context.font = `700 ${titleSize}px "Apple Color Emoji", "Segoe UI Emoji", system-ui, sans-serif`;
   context.textBaseline = 'alphabetic';
-  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, y + padding + titleSize);
+  context.fillText('From the heart ❤️', x + padding, y + padding + titleSize);
+
+  context.fillStyle = '#fff8f1';
+  context.font = `700 ${metaSize}px system-ui, sans-serif`;
+  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, y + padding + titleSize + metaSize + padding * .55);
 
   context.fillStyle = '#fff8f1';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(timestamp, x + padding, y + padding + titleSize + metaSize + padding * .38);
+  context.fillText(timestamp, x + padding, y + padding + titleSize + metaSize * 2 + padding * .95);
 
   const policyLabel = `Policy: ${POLICY_URL}`;
   context.font = `500 ${policySize}px system-ui, sans-serif`;
@@ -569,7 +573,7 @@ async function sharePhoto() {
     const shareData = {
       files: [file],
       title: 'DP Master of Romance',
-      text: `Made with care for ${currentRecipient()} and a thoughtful light plan. Policy: ${POLICY_URL}`,
+      text: `From the heart ❤️ — made with care for ${currentRecipient()}. Policy: ${POLICY_URL}`,
     };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
