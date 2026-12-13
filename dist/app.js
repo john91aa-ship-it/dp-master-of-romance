@@ -113,6 +113,7 @@ function updateVisuals() {
   updateScore();
   updateRecipe();
   buildTips();
+  updateCameraGuide();
 }
 
 function selectPosition(position) {
@@ -192,6 +193,176 @@ pauseButton.addEventListener('click', () => {
     }
   }, 1000);
 });
+
+const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
+const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
+const startCameraButton = document.querySelector('#startCameraButton');
+const cameraStatus = document.querySelector('#cameraStatus');
+const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
+const cameraLive = document.querySelector('#cameraLive');
+const cameraVideo = document.querySelector('#cameraVideo');
+const capturedImage = document.querySelector('#capturedImage');
+const cameraCanvas = document.querySelector('#cameraCanvas');
+const cameraOverlay = document.querySelector('#cameraOverlay');
+const liveControls = document.querySelector('#liveControls');
+const captureControls = document.querySelector('#captureControls');
+const switchCameraButton = document.querySelector('#switchCameraButton');
+const captureButton = document.querySelector('#captureButton');
+const closeCameraButton = document.querySelector('#closeCameraButton');
+const closeCaptureButton = document.querySelector('#closeCaptureButton');
+const retakeButton = document.querySelector('#retakeButton');
+const downloadPhotoButton = document.querySelector('#downloadPhotoButton');
+const cameraMood = document.querySelector('#cameraMood');
+const cameraTemperature = document.querySelector('#cameraTemperature');
+const cameraDirection = document.querySelector('#cameraDirection');
+
+let cameraStream = null;
+let facingMode = 'user';
+let capturedDataUrl = null;
+
+function updateCameraConsent() {
+  const ready = cameraAdultCheck.checked && cameraInviteCheck.checked;
+  startCameraButton.disabled = !ready;
+  cameraStatus.textContent = ready
+    ? 'Ready. Your browser will ask for camera permission.'
+    : 'Confirm both points to enable the camera.';
+}
+
+function updateCameraGuide() {
+  if (!cameraLive) return;
+  const warmth = Number(warmthRange.value);
+  const brightness = Number(brightnessRange.value);
+  cameraLive.style.setProperty('--camera-guide-x', positions[state.position].x);
+  cameraLive.style.setProperty('--camera-light-color', kelvinToRgb(warmth));
+  cameraMood.textContent = presets[state.preset].label;
+  cameraTemperature.textContent = `${warmth}K`;
+  cameraDirection.textContent = positions[state.position].text.replace(/^./, letter => letter.toUpperCase());
+  cameraVideo.style.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+  cameraVideo.srcObject = null;
+}
+
+async function openCamera() {
+  if (!cameraAdultCheck.checked || !cameraInviteCheck.checked) return;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraStatus.textContent = 'This browser does not support direct camera access.';
+    return;
+  }
+
+  stopCamera();
+  cameraStatus.textContent = 'Opening the private camera…';
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: facingMode },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+      },
+    });
+    cameraVideo.srcObject = cameraStream;
+    await cameraVideo.play();
+    cameraPlaceholder.hidden = true;
+    cameraLive.hidden = false;
+    cameraLive.classList.toggle('mirror', facingMode === 'user');
+    cameraVideo.hidden = false;
+    capturedImage.hidden = true;
+    cameraOverlay.hidden = false;
+    liveControls.hidden = false;
+    captureControls.hidden = true;
+    capturedDataUrl = null;
+    updateCameraGuide();
+    cameraStatus.textContent = 'Live and local. Use the glowing marker to place your key light.';
+  } catch (error) {
+    stopCamera();
+    cameraStatus.textContent = error.name === 'NotAllowedError'
+      ? 'Camera permission was not granted. You can enable it in your browser settings.'
+      : 'The camera could not be opened. Check whether another app is using it.';
+  }
+}
+
+function takePhoto() {
+  if (!cameraStream || !cameraVideo.videoWidth) return;
+  const width = cameraVideo.videoWidth;
+  const height = cameraVideo.videoHeight;
+  cameraCanvas.width = width;
+  cameraCanvas.height = height;
+  const cameraContext = cameraCanvas.getContext('2d');
+  cameraContext.save();
+  if (facingMode === 'user') {
+    cameraContext.translate(width, 0);
+    cameraContext.scale(-1, 1);
+  }
+  const brightness = Number(brightnessRange.value);
+  cameraContext.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
+  cameraContext.drawImage(cameraVideo, 0, 0, width, height);
+  cameraContext.restore();
+
+  const warmth = Number(warmthRange.value);
+  cameraContext.save();
+  cameraContext.globalCompositeOperation = 'soft-light';
+  cameraContext.fillStyle = `rgba(${kelvinToRgb(warmth)}, .07)`;
+  cameraContext.fillRect(0, 0, width, height);
+  cameraContext.restore();
+
+  capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+  capturedImage.src = capturedDataUrl;
+  capturedImage.hidden = false;
+  cameraVideo.hidden = true;
+  cameraOverlay.hidden = true;
+  liveControls.hidden = true;
+  captureControls.hidden = false;
+  cameraStatus.textContent = 'Captured locally. Nothing was uploaded.';
+}
+
+function retakePhoto() {
+  capturedImage.hidden = true;
+  capturedImage.removeAttribute('src');
+  cameraVideo.hidden = false;
+  cameraOverlay.hidden = false;
+  liveControls.hidden = false;
+  captureControls.hidden = true;
+  capturedDataUrl = null;
+  cameraStatus.textContent = 'Live and local. Take your time.';
+}
+
+function closeCamera() {
+  stopCamera();
+  capturedDataUrl = null;
+  capturedImage.hidden = true;
+  capturedImage.removeAttribute('src');
+  cameraLive.hidden = true;
+  cameraPlaceholder.hidden = false;
+  cameraCanvas.width = 0;
+  cameraCanvas.height = 0;
+  cameraStatus.textContent = 'Camera closed. Nothing was saved by the app.';
+}
+
+[cameraAdultCheck, cameraInviteCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
+startCameraButton.addEventListener('click', openCamera);
+switchCameraButton.addEventListener('click', async () => {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  await openCamera();
+});
+captureButton.addEventListener('click', takePhoto);
+retakeButton.addEventListener('click', retakePhoto);
+closeCameraButton.addEventListener('click', closeCamera);
+closeCaptureButton.addEventListener('click', closeCamera);
+downloadPhotoButton.addEventListener('click', () => {
+  if (!capturedDataUrl) return;
+  const link = document.createElement('a');
+  link.href = capturedDataUrl;
+  link.download = 'dp-master-of-romance.jpg';
+  link.click();
+  cameraStatus.textContent = 'Downloaded to your device.';
+});
+window.addEventListener('beforeunload', stopCamera);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

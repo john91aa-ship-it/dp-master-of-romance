@@ -1,4 +1,4 @@
-const CACHE = 'dp-light-lab-v1';
+const CACHE = 'dp-light-lab-v2';
 const ASSETS = ['./', './index.html', './fair-use.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

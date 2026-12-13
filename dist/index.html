@@ -123,6 +123,63 @@
       </aside>
     </section>
 
+    <section id="cameraStudio" class="camera-section" aria-labelledby="cameraTitle">
+      <div class="camera-copy">
+        <p class="kicker">PRIVATE CAMERA MODE</p>
+        <h2 id="cameraTitle">Bring the light plan into frame.</h2>
+        <p>Use your current mood, color temperature and light direction as a live on-screen guide. The camera feed and every capture stay on this device.</p>
+
+        <div class="camera-consent">
+          <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18 or older</b><small>This tool is for consenting adults only.</small></span></label>
+          <label><input id="cameraInviteCheck" type="checkbox"><span><b>This photo was clearly invited</b><small>No surprise, pressure or assumption.</small></span></label>
+        </div>
+
+        <button id="startCameraButton" class="camera-start" type="button" disabled>Open private camera</button>
+        <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Confirm both points to enable the camera.</p>
+
+        <div class="camera-privacy-note">
+          <span aria-hidden="true">●</span>
+          <p><strong>Local only.</strong> No photo or video is uploaded. Closing the camera stops the stream immediately.</p>
+        </div>
+      </div>
+
+      <div id="cameraStage" class="camera-stage">
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          <div class="camera-heart" aria-hidden="true">♥</div>
+          <strong>Your private viewfinder</strong>
+          <p>Set your light plan, confirm consent, then open the camera.</p>
+        </div>
+
+        <div id="cameraLive" class="camera-live" hidden>
+          <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
+          <img id="capturedImage" alt="Your locally captured photo" hidden>
+          <canvas id="cameraCanvas" hidden></canvas>
+
+          <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
+            <div class="camera-grid"></div>
+            <div id="lightGuide" class="light-guide"><span></span><b>KEY LIGHT</b></div>
+            <div class="camera-plan-chip">
+              <span id="cameraMood">Soft & tender</span>
+              <span id="cameraTemperature">4200K</span>
+              <span id="cameraDirection">Left 45°</span>
+            </div>
+          </div>
+
+          <div id="liveControls" class="camera-controls">
+            <button id="switchCameraButton" type="button">Flip</button>
+            <button id="captureButton" class="shutter" type="button" aria-label="Take photo"><span></span></button>
+            <button id="closeCameraButton" type="button">Close</button>
+          </div>
+
+          <div id="captureControls" class="camera-controls capture-controls" hidden>
+            <button id="retakeButton" type="button">Retake</button>
+            <button id="downloadPhotoButton" class="download-photo" type="button">Download photo</button>
+            <button id="closeCaptureButton" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="pause-section" aria-labelledby="pauseTitle">
       <div class="pause-orbit" aria-hidden="true"><span>♥</span></div>
       <div class="pause-copy">

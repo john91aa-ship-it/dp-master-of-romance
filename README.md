@@ -11,6 +11,7 @@ The app runs directly in a modern browser. No Play Store or App Store is require
 ## Highlights
 
 - romantic lighting presets and a live abstract preview;
+- an opt-in private camera with live light-plan overlay, local capture and download;
 - room-specific light recipes;
 - a 60-second pause before the picture;
 - explicit consent and privacy checks;
