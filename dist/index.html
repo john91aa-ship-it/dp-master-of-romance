@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -31,50 +31,101 @@
       <p class="hero-copy">An intimate photo should come from the heart—not from a hurry. Slow down, choose a mood, and build a lighting plan that feels thoughtful, mutual and unmistakably yours.</p>
     </section>
 
-    <section class="lab" aria-label="Interactive romantic lighting guide">
+    <section class="lab" aria-label="Integrated light plan and private camera studio">
       <div class="preview-column">
-        <div id="scene" class="scene preset-soft" aria-label="Abstract lighting preview">
-          <div class="scene-topline">
-            <span>LIVE LIGHT PREVIEW</span>
-            <span id="sceneLabel">Soft & tender</span>
+        <div class="studio-mode-tabs" role="tablist" aria-label="Studio view">
+          <button id="planTab" class="active" type="button" role="tab" aria-selected="true" data-studio-view="plan">Light plan</button>
+          <button id="cameraTab" type="button" role="tab" aria-selected="false" data-studio-view="camera">Camera</button>
+          <span>One plan · one camera · one private flow</span>
+        </div>
+
+        <div id="planView" class="studio-view">
+          <div id="scene" class="scene preset-soft" aria-label="Abstract lighting preview">
+            <div class="scene-topline">
+              <span>LIVE LIGHT PREVIEW</span>
+              <span id="sceneLabel">Soft & tender</span>
+            </div>
+            <div class="light-beam" aria-hidden="true"></div>
+            <div class="backdrop" aria-hidden="true"></div>
+            <div class="subject" aria-hidden="true"><div class="subject-head"></div><div class="subject-body"></div></div>
+            <div class="phone-frame" aria-hidden="true"><span></span></div>
+            <div class="scene-caption"><span class="caption-number" id="scoreValue">88</span><span><strong>LIGHT SCORE</strong><small id="scoreText">Ready for a thoughtful test</small></span></div>
           </div>
-          <div class="light-beam" aria-hidden="true"></div>
-          <div class="backdrop" aria-hidden="true"></div>
-          <div class="subject" aria-hidden="true">
-            <div class="subject-head"></div>
-            <div class="subject-body"></div>
-          </div>
-          <div class="phone-frame" aria-hidden="true">
-            <span></span>
-          </div>
-          <div class="scene-caption">
-            <span class="caption-number" id="scoreValue">88</span>
-            <span><strong>LIGHT SCORE</strong><small id="scoreText">Ready for a thoughtful test</small></span>
+
+          <div class="position-control" aria-label="Position of the light source">
+            <div><span class="section-label">WHERE IS YOUR LIGHT?</span><p>Choose its direction relative to the camera.</p></div>
+            <div class="position-buttons" role="radiogroup" aria-label="Light direction">
+              <button type="button" data-position="left" aria-pressed="true">Left 45°</button>
+              <button type="button" data-position="front" aria-pressed="false">Front</button>
+              <button type="button" data-position="right" aria-pressed="false">Right 45°</button>
+              <button type="button" data-position="back" aria-pressed="false">Backlight</button>
+            </div>
           </div>
         </div>
 
-        <div class="position-control" aria-label="Position of the light source">
-          <div>
-            <span class="section-label">WHERE IS YOUR LIGHT?</span>
-            <p>Choose its direction relative to the camera.</p>
+        <div id="cameraView" class="studio-view camera-view" hidden>
+          <div class="camera-onboarding">
+            <div><span class="section-label">PRIVATE CAMERA · LOCAL ONLY</span><p>The active light plan stays visible inside the viewfinder.</p></div>
+            <div class="camera-consent">
+              <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18+</b><small>Adults only</small></span></label>
+              <label><input id="cameraInviteCheck" type="checkbox"><span><b>Clearly invited</b><small>No surprise</small></span></label>
+            </div>
           </div>
-          <div class="position-buttons" role="radiogroup" aria-label="Light direction">
-            <button type="button" data-position="left" aria-pressed="true">Left 45°</button>
-            <button type="button" data-position="front" aria-pressed="false">Front</button>
-            <button type="button" data-position="right" aria-pressed="false">Right 45°</button>
-            <button type="button" data-position="back" aria-pressed="false">Backlight</button>
+
+          <div id="cameraStage" class="camera-stage">
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <div class="camera-heart" aria-hidden="true">♥</div>
+              <strong>Your light plan is ready</strong>
+              <p>Confirm both points, then bring the plan into your private viewfinder.</p>
+              <button id="startCameraButton" class="camera-start" type="button" disabled>Open private camera</button>
+              <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Confirm both points to enable the camera.</p>
+            </div>
+
+            <div id="cameraLive" class="camera-live" hidden>
+              <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
+              <img id="capturedImage" alt="Your locally captured photo" hidden>
+              <canvas id="cameraCanvas" hidden></canvas>
+
+              <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
+                <div class="camera-grid"></div>
+                <div id="lightGuide" class="light-guide"><span></span><b>PLACE KEY LIGHT HERE</b></div>
+                <div class="camera-plan-chip">
+                  <span id="cameraMood">Soft & tender</span>
+                  <span id="cameraTemperature">4200K</span>
+                  <span id="cameraDirection">Left 45°</span>
+                </div>
+                <div class="camera-recipe-overlay">
+                  <span>CURRENT LIGHT PLAN</span>
+                  <strong id="cameraRecipeTitle">Stand one meter from the window.</strong>
+                  <p id="cameraRecipeBody">Turn 45° toward the light and place the key light to the left.</p>
+                </div>
+              </div>
+
+              <p id="cameraLiveStatus" class="camera-live-status" role="status" aria-live="polite"></p>
+
+              <div id="liveControls" class="camera-controls">
+                <button id="switchCameraButton" type="button">Flip</button>
+                <button id="captureButton" class="shutter" type="button" aria-label="Take photo"><span></span></button>
+                <button id="closeCameraButton" type="button">Close</button>
+              </div>
+
+              <div id="captureControls" class="camera-controls capture-controls" hidden>
+                <button id="retakeButton" type="button">Retake</button>
+                <button id="downloadPhotoButton" type="button">Download</button>
+                <button id="sharePhotoButton" class="share-photo" type="button">Share photo</button>
+                <button id="closeCaptureButton" type="button">Close</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <aside class="control-panel">
         <div class="panel-head">
-          <div>
-            <span class="step">YOUR LIGHT RECIPE</span>
-            <h2>Set the mood</h2>
-          </div>
+          <div><span class="step">YOUR LIGHT RECIPE</span><h2>Set the mood</h2></div>
           <span id="presetBadge" class="preset-badge">SOFT</span>
         </div>
+        <p class="panel-note">Every adjustment updates both the plan and the camera overlay.</p>
 
         <div class="control-block">
           <span class="section-label">MOOD</span>
@@ -88,96 +139,19 @@
 
         <div class="control-block">
           <label class="section-label" for="roomSelect">ROOM & LIGHT SOURCE</label>
-          <div class="select-wrap">
-            <select id="roomSelect">
-              <option value="window">Daytime · window light</option>
-              <option value="lamp">Bedroom · one lamp</option>
-              <option value="bathroom">Bathroom · mirror light</option>
-              <option value="night">Evening · phone or LED</option>
-            </select>
-          </div>
+          <div class="select-wrap"><select id="roomSelect"><option value="window">Daytime · window light</option><option value="lamp">Bedroom · one lamp</option><option value="bathroom">Bathroom · mirror light</option><option value="night">Evening · phone or LED</option></select></div>
         </div>
 
         <div class="sliders">
-          <label class="slider-row" for="brightnessRange">
-            <span><b>Brightness</b><output id="brightnessValue">+0.3</output></span>
-            <input id="brightnessRange" type="range" min="-20" max="20" value="3">
-          </label>
-          <label class="slider-row" for="warmthRange">
-            <span><b>Color</b><output id="warmthValue">4200K</output></span>
-            <input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200">
-          </label>
-          <label class="slider-row" for="softnessRange">
-            <span><b>Softness</b><output id="softnessValue">82%</output></span>
-            <input id="softnessRange" type="range" min="10" max="100" value="82">
-          </label>
+          <label class="slider-row" for="brightnessRange"><span><b>Brightness</b><output id="brightnessValue">+0.3</output></span><input id="brightnessRange" type="range" min="-20" max="20" value="3"></label>
+          <label class="slider-row" for="warmthRange"><span><b>Color</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
+          <label class="slider-row" for="softnessRange"><span><b>Softness</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
         </div>
 
-        <div id="recipe" class="recipe" aria-live="polite">
-          <span class="recipe-number">01</span>
-          <div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div>
-        </div>
-
+        <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">01</span><div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div></div>
         <button id="copyButton" class="copy-button" type="button">Copy my light plan</button>
         <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
       </aside>
-    </section>
-
-    <section id="cameraStudio" class="camera-section" aria-labelledby="cameraTitle">
-      <div class="camera-copy">
-        <p class="kicker">PRIVATE CAMERA MODE</p>
-        <h2 id="cameraTitle">Bring the light plan into frame.</h2>
-        <p>Use your current mood, color temperature and light direction as a live on-screen guide. The camera feed and every capture stay on this device.</p>
-
-        <div class="camera-consent">
-          <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18 or older</b><small>This tool is for consenting adults only.</small></span></label>
-          <label><input id="cameraInviteCheck" type="checkbox"><span><b>This photo was clearly invited</b><small>No surprise, pressure or assumption.</small></span></label>
-        </div>
-
-        <button id="startCameraButton" class="camera-start" type="button" disabled>Open private camera</button>
-        <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">Confirm both points to enable the camera.</p>
-
-        <div class="camera-privacy-note">
-          <span aria-hidden="true">●</span>
-          <p><strong>Local only.</strong> No photo or video is uploaded. Closing the camera stops the stream immediately.</p>
-        </div>
-      </div>
-
-      <div id="cameraStage" class="camera-stage">
-        <div id="cameraPlaceholder" class="camera-placeholder">
-          <div class="camera-heart" aria-hidden="true">♥</div>
-          <strong>Your private viewfinder</strong>
-          <p>Set your light plan, confirm consent, then open the camera.</p>
-        </div>
-
-        <div id="cameraLive" class="camera-live" hidden>
-          <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
-          <img id="capturedImage" alt="Your locally captured photo" hidden>
-          <canvas id="cameraCanvas" hidden></canvas>
-
-          <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
-            <div class="camera-grid"></div>
-            <div id="lightGuide" class="light-guide"><span></span><b>KEY LIGHT</b></div>
-            <div class="camera-plan-chip">
-              <span id="cameraMood">Soft & tender</span>
-              <span id="cameraTemperature">4200K</span>
-              <span id="cameraDirection">Left 45°</span>
-            </div>
-          </div>
-
-          <div id="liveControls" class="camera-controls">
-            <button id="switchCameraButton" type="button">Flip</button>
-            <button id="captureButton" class="shutter" type="button" aria-label="Take photo"><span></span></button>
-            <button id="closeCameraButton" type="button">Close</button>
-          </div>
-
-          <div id="captureControls" class="camera-controls capture-controls" hidden>
-            <button id="retakeButton" type="button">Retake</button>
-            <button id="downloadPhotoButton" class="download-photo" type="button">Download photo</button>
-            <button id="closeCaptureButton" type="button">Close</button>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="pause-section" aria-labelledby="pauseTitle">
@@ -227,6 +201,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

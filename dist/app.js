@@ -212,20 +212,45 @@ const closeCameraButton = document.querySelector('#closeCameraButton');
 const closeCaptureButton = document.querySelector('#closeCaptureButton');
 const retakeButton = document.querySelector('#retakeButton');
 const downloadPhotoButton = document.querySelector('#downloadPhotoButton');
+const sharePhotoButton = document.querySelector('#sharePhotoButton');
 const cameraMood = document.querySelector('#cameraMood');
 const cameraTemperature = document.querySelector('#cameraTemperature');
 const cameraDirection = document.querySelector('#cameraDirection');
+const cameraRecipeTitle = document.querySelector('#cameraRecipeTitle');
+const cameraRecipeBody = document.querySelector('#cameraRecipeBody');
+const cameraLiveStatus = document.querySelector('#cameraLiveStatus');
+const planTab = document.querySelector('#planTab');
+const cameraTab = document.querySelector('#cameraTab');
+const planView = document.querySelector('#planView');
+const cameraView = document.querySelector('#cameraView');
 
 let cameraStream = null;
 let facingMode = 'user';
 let capturedDataUrl = null;
 
+function setCameraStatus(message) {
+  cameraStatus.textContent = message;
+  cameraLiveStatus.textContent = message;
+}
+
+function showStudioView(view) {
+  const cameraIsActive = view === 'camera';
+  planView.hidden = cameraIsActive;
+  cameraView.hidden = !cameraIsActive;
+  planTab.classList.toggle('active', !cameraIsActive);
+  cameraTab.classList.toggle('active', cameraIsActive);
+  planTab.setAttribute('aria-selected', String(!cameraIsActive));
+  cameraTab.setAttribute('aria-selected', String(cameraIsActive));
+
+  if (!cameraIsActive && (cameraStream || capturedDataUrl)) closeCamera();
+}
+
 function updateCameraConsent() {
   const ready = cameraAdultCheck.checked && cameraInviteCheck.checked;
   startCameraButton.disabled = !ready;
-  cameraStatus.textContent = ready
+  setCameraStatus(ready
     ? 'Ready. Your browser will ask for camera permission.'
-    : 'Confirm both points to enable the camera.';
+    : 'Confirm both points to enable the camera.');
 }
 
 function updateCameraGuide() {
@@ -237,6 +262,8 @@ function updateCameraGuide() {
   cameraMood.textContent = presets[state.preset].label;
   cameraTemperature.textContent = `${warmth}K`;
   cameraDirection.textContent = positions[state.position].text.replace(/^./, letter => letter.toUpperCase());
+  cameraRecipeTitle.textContent = rooms[state.room].title;
+  cameraRecipeBody.textContent = `${rooms[state.room].body} Place the key light ${positions[state.position].text}.`;
   cameraVideo.style.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
 }
 
@@ -251,12 +278,12 @@ function stopCamera() {
 async function openCamera() {
   if (!cameraAdultCheck.checked || !cameraInviteCheck.checked) return;
   if (!navigator.mediaDevices?.getUserMedia) {
-    cameraStatus.textContent = 'This browser does not support direct camera access.';
+    setCameraStatus('This browser does not support direct camera access.');
     return;
   }
 
   stopCamera();
-  cameraStatus.textContent = 'Opening the private camera…';
+  setCameraStatus('Opening the private camera…');
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({
       audio: false,
@@ -278,12 +305,12 @@ async function openCamera() {
     captureControls.hidden = true;
     capturedDataUrl = null;
     updateCameraGuide();
-    cameraStatus.textContent = 'Live and local. Use the glowing marker to place your key light.';
+    setCameraStatus('Live and local. Use the glowing marker to place your key light.');
   } catch (error) {
     stopCamera();
-    cameraStatus.textContent = error.name === 'NotAllowedError'
+    setCameraStatus(error.name === 'NotAllowedError'
       ? 'Camera permission was not granted. You can enable it in your browser settings.'
-      : 'The camera could not be opened. Check whether another app is using it.';
+      : 'The camera could not be opened. Check whether another app is using it.');
   }
 }
 
@@ -318,7 +345,7 @@ function takePhoto() {
   cameraOverlay.hidden = true;
   liveControls.hidden = true;
   captureControls.hidden = false;
-  cameraStatus.textContent = 'Captured locally. Nothing was uploaded.';
+  setCameraStatus('Looks good? Download it or open your device share sheet.');
 }
 
 function retakePhoto() {
@@ -329,7 +356,7 @@ function retakePhoto() {
   liveControls.hidden = false;
   captureControls.hidden = true;
   capturedDataUrl = null;
-  cameraStatus.textContent = 'Live and local. Take your time.';
+  setCameraStatus('Live and local. Take your time.');
 }
 
 function closeCamera() {
@@ -341,10 +368,41 @@ function closeCamera() {
   cameraPlaceholder.hidden = false;
   cameraCanvas.width = 0;
   cameraCanvas.height = 0;
-  cameraStatus.textContent = 'Camera closed. Nothing was saved by the app.';
+  setCameraStatus('Camera closed. Nothing was saved by the app.');
+}
+
+async function sharePhoto() {
+  if (!capturedDataUrl) return;
+
+  try {
+    const blob = await (await fetch(capturedDataUrl)).blob();
+    const file = new File([blob], 'dp-master-of-romance.jpg', { type: 'image/jpeg' });
+    const shareData = {
+      files: [file],
+      title: 'DP Master of Romance',
+      text: 'Made with care and a thoughtful light plan.',
+    };
+
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      await navigator.share(shareData);
+      setCameraStatus('Share sheet opened. You choose where it goes.');
+      return;
+    }
+
+    const link = document.createElement('a');
+    link.href = capturedDataUrl;
+    link.download = file.name;
+    link.click();
+    setCameraStatus('Direct sharing is unavailable here, so the photo was downloaded.');
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      setCameraStatus('Sharing did not work. You can still download the photo.');
+    }
+  }
 }
 
 [cameraAdultCheck, cameraInviteCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
+document.querySelectorAll('[data-studio-view]').forEach(button => button.addEventListener('click', () => showStudioView(button.dataset.studioView)));
 startCameraButton.addEventListener('click', openCamera);
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
@@ -354,13 +412,14 @@ captureButton.addEventListener('click', takePhoto);
 retakeButton.addEventListener('click', retakePhoto);
 closeCameraButton.addEventListener('click', closeCamera);
 closeCaptureButton.addEventListener('click', closeCamera);
+sharePhotoButton.addEventListener('click', sharePhoto);
 downloadPhotoButton.addEventListener('click', () => {
   if (!capturedDataUrl) return;
   const link = document.createElement('a');
   link.href = capturedDataUrl;
   link.download = 'dp-master-of-romance.jpg';
   link.click();
-  cameraStatus.textContent = 'Downloaded to your device.';
+  setCameraStatus('Downloaded to your device.');
 });
 window.addEventListener('beforeunload', stopCamera);
 

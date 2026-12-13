@@ -38,6 +38,11 @@ h1 em { color: var(--orange); font-family: Georgia, serif; font-weight: 400; }
 
 .lab { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, .75fr); min-height: 760px; border: 1px solid var(--line); background: var(--panel); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,.3); }
 .preview-column { padding: clamp(18px, 3vw, 34px); min-width: 0; border-right: 1px solid var(--line); }
+.studio-mode-tabs { min-height: 48px; display: flex; align-items: center; gap: 7px; margin-bottom: 16px; }
+.studio-mode-tabs button { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; color: var(--muted); background: #111015; font-size: .73rem; font-weight: 850; cursor: pointer; }
+.studio-mode-tabs button.active { color: #28151f; border-color: var(--warm); background: var(--warm); }
+.studio-mode-tabs > span { margin-left: auto; color: #7f7580; font-size: .66rem; font-weight: 750; }
+.studio-view[hidden] { display: none; }
 .scene { --light-x: 16%; --light-color: 255, 220, 180; --light-opacity: .68; --softness: 82px; height: 580px; border-radius: 16px; overflow: hidden; position: relative; background: linear-gradient(150deg, #211522, #0c090e); isolation: isolate; }
 .scene::before { content: ""; position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at var(--light-x) 32%, rgba(var(--light-color), var(--light-opacity)), transparent 46%); filter: blur(var(--softness)); mix-blend-mode: screen; pointer-events: none; }
 .scene::after { content: ""; position: absolute; inset: 0; z-index: 5; box-shadow: inset 0 0 140px rgba(0,0,0,.75); pointer-events: none; }
@@ -68,6 +73,7 @@ h1 em { color: var(--orange); font-family: Georgia, serif; font-weight: 400; }
 .control-panel { display: flex; flex-direction: column; padding: clamp(26px, 3.2vw, 42px); background: #131419; }
 .panel-head { display: flex; justify-content: space-between; gap: 20px; align-items: start; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { font-size: 1.65rem; letter-spacing: -.04em; margin: 7px 0 0; }
+.panel-note { margin: 14px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
 .step { color: var(--muted); }
 .preset-badge { padding: 7px 9px; color: #111; background: var(--lime); border-radius: 5px; font-size: .65rem; font-weight: 950; letter-spacing: .1em; }
 .control-block { padding: 25px 0; border-bottom: 1px solid var(--line); }
@@ -117,6 +123,15 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-privacy-note p { color: var(--muted); font-size: .76rem; line-height: 1.55; margin: 0; }
 .camera-privacy-note strong { color: var(--text); }
 .camera-stage { min-width: 0; min-height: 610px; display: grid; border: 1px solid #553143; border-radius: 24px; overflow: hidden; background: linear-gradient(145deg, #281923, #0d0a0f); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.camera-view { min-height: 684px; }
+.camera-onboarding { min-height: 58px; display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 14px; }
+.camera-onboarding p { color: var(--muted); margin: 5px 0 0; font-size: .72rem; }
+.camera-onboarding .section-label { margin-bottom: 0; }
+.camera-onboarding .camera-consent { display: flex; gap: 7px; margin: 0; }
+.camera-onboarding .camera-consent label { padding: 8px 10px; }
+.camera-onboarding .camera-consent input { width: 17px; height: 17px; }
+.camera-onboarding .camera-consent b { font-size: .7rem; }
+.camera-onboarding .camera-consent small { font-size: .58rem; }
 .camera-placeholder { min-height: 610px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; }
 .camera-heart { width: 116px; height: 116px; margin-bottom: 28px; display: grid; place-items: center; border: 1px solid rgba(244,214,162,.35); border-radius: 50%; color: var(--orange); font: 400 3.2rem/1 Georgia, serif; box-shadow: 0 0 60px rgba(232,118,138,.12), inset 0 0 40px rgba(232,118,138,.08); }
 .camera-placeholder strong { font: 400 1.6rem/1.1 Georgia, serif; color: var(--warm); }
@@ -132,12 +147,18 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .light-guide b { color: white; font-size: .55rem; letter-spacing: .12em; text-shadow: 0 2px 6px #000; }
 .camera-plan-chip { position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: flex-end; gap: 6px; }
 .camera-plan-chip span { padding: 7px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: white; background: rgba(15,10,16,.55); backdrop-filter: blur(12px); font-size: .62rem; font-weight: 800; }
+.camera-recipe-overlay { position: absolute; z-index: 3; left: 16px; bottom: 112px; max-width: min(390px, calc(100% - 32px)); padding: 14px 16px; border: 1px solid rgba(244,214,162,.35); border-radius: 13px; color: white; background: rgba(20,12,18,.68); backdrop-filter: blur(15px); }
+.camera-recipe-overlay > span { display: block; color: var(--warm); font-size: .56rem; font-weight: 900; letter-spacing: .14em; margin-bottom: 6px; }
+.camera-recipe-overlay strong { display: block; font-size: .78rem; }
+.camera-recipe-overlay p { color: #ddd1d9; font-size: .68rem; line-height: 1.45; margin: 5px 0 0; }
+.camera-live-status { position: absolute; z-index: 4; left: 50%; bottom: 92px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; color: white; text-align: center; text-shadow: 0 2px 6px #000; font-size: .66rem; font-weight: 750; }
 .camera-controls { position: absolute; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(12,9,13,.72); backdrop-filter: blur(16px); }
 .camera-controls button { min-width: 62px; border: 0; color: white; background: transparent; font-size: .73rem; font-weight: 800; cursor: pointer; }
 .camera-controls .shutter { min-width: 60px; width: 60px; height: 60px; display: grid; place-items: center; border: 2px solid white; border-radius: 50%; }
 .shutter span { width: 46px; height: 46px; border-radius: 50%; background: white; transition: transform .12s; }
 .shutter:active span { transform: scale(.86); }
 .camera-controls .download-photo { min-width: 126px; padding: 11px 14px; border-radius: 999px; color: #26161d; background: var(--warm); }
+.camera-controls .share-photo { min-width: 110px; padding: 11px 14px; border-radius: 999px; color: white; background: var(--orange); }
 .capture-controls { min-width: 330px; justify-content: center; }
 
 .pause-section { margin: 110px 0 0; padding: clamp(38px, 7vw, 82px); display: grid; grid-template-columns: .55fr 1.45fr; gap: clamp(40px, 8vw, 100px); align-items: center; border: 1px solid #553143; border-radius: 28px; background: radial-gradient(circle at 18% 50%, rgba(232,118,138,.24), transparent 25rem), linear-gradient(135deg, #2b1721, #171118); }
@@ -212,6 +233,7 @@ footer i { font-style: normal; }
   .lab { grid-template-columns: 1fr; }
   .preview-column { border-right: 0; border-bottom: 1px solid var(--line); }
   .control-panel { min-height: 720px; }
+  .camera-onboarding { align-items: flex-start; flex-direction: column; }
   .camera-section, .pause-section, .tips-section, .safety-section { grid-template-columns: 1fr; gap: 40px; }
 }
 
@@ -223,6 +245,8 @@ footer i { font-style: normal; }
   .hero { min-height: 360px; padding-top: 70px; }
   h1 { font-size: clamp(3.7rem, 20vw, 6.2rem); }
   .preview-column { padding: 10px; }
+  .studio-mode-tabs { flex-wrap: wrap; padding: 4px; }
+  .studio-mode-tabs > span { width: 100%; margin: 3px 4px 0; }
   .scene { height: 500px; }
   .phone-frame { right: 7%; }
   .position-control { align-items: start; flex-direction: column; }
@@ -234,8 +258,10 @@ footer i { font-style: normal; }
   .camera-stage, .camera-placeholder, .camera-live { min-height: 520px; }
   .camera-live video, .camera-live > img { height: 520px; }
   .camera-plan-chip { flex-wrap: wrap; }
+  .camera-onboarding .camera-consent { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .camera-recipe-overlay { bottom: 104px; }
   .camera-controls { gap: 9px; }
-  .capture-controls { min-width: calc(100% - 24px); }
+  .capture-controls { min-width: calc(100% - 20px); flex-wrap: wrap; border-radius: 18px; }
   .pause-section { margin-top: 70px; padding: 40px 22px; }
   .pause-orbit { width: 180px; }
   .tips-grid { grid-template-columns: 1fr; }
