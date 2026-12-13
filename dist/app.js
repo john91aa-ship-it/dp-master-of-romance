@@ -263,6 +263,7 @@ const emojiEditor = document.querySelector('#emojiEditor');
 const privacyButtons = [...document.querySelectorAll('[data-privacy]')];
 const emojiSizeRange = document.querySelector('#emojiSizeRange');
 const emojiSizeValue = document.querySelector('#emojiSizeValue');
+const editorStatus = document.querySelector('#editorStatus');
 const undoPrivacyButton = document.querySelector('#undoPrivacyButton');
 const clearPrivacyButton = document.querySelector('#clearPrivacyButton');
 const editorRetakeButton = document.querySelector('#editorRetakeButton');
@@ -275,6 +276,7 @@ const captureButton = document.querySelector('#captureButton');
 const closeCameraButton = document.querySelector('#closeCameraButton');
 const closeCaptureButton = document.querySelector('#closeCaptureButton');
 const retakeButton = document.querySelector('#retakeButton');
+const editCardButton = document.querySelector('#editCardButton');
 const downloadPhotoButton = document.querySelector('#downloadPhotoButton');
 const unlockShareButton = document.querySelector('#unlockShareButton');
 const sharePhotoButton = document.querySelector('#sharePhotoButton');
@@ -296,8 +298,10 @@ let basePhotoWidth = 0;
 let basePhotoHeight = 0;
 let privacyElements = [];
 let activePrivacyIndex = -1;
+let privacyDrag = null;
 let capturedFileName = 'dp-master-of-romance-ecard.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
+const POLICY_DISPLAY = POLICY_URL.replace(/^https?:\/\//, '');
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
@@ -357,92 +361,106 @@ function drawPhotoStamp(context, width, height) {
   const sender = currentSender();
   const message = currentMessage();
   const timestamp = photoTimestamp();
-  const padding = Math.max(20, Math.round(width * .025));
-  const titleSize = Math.max(22, Math.round(width * .032));
-  const metaSize = Math.max(16, Math.round(width * .021));
-  const messageSize = Math.max(17, Math.round(width * .023));
-  let policySize = Math.max(12, Math.round(width * .015));
-  const headerSize = Math.max(11, Math.round(width * .014));
+  const scale = Math.min(width, height * .9);
+  const padding = Math.max(20, Math.round(scale * .032));
+  const titleSize = Math.max(32, Math.round(scale * .052));
+  const metaSize = Math.max(15, Math.round(scale * .022));
+  const messageSize = Math.max(19, Math.round(scale * .03));
+  const policySize = Math.max(11, Math.round(scale * .016));
+  const headerSize = Math.max(11, Math.round(scale * .015));
   const messageLineHeight = messageSize * 1.28;
-  const boxHeight = titleSize + messageLineHeight * 2 + metaSize * 2 + policySize + padding * 3.65;
-  const boxWidth = width - padding * 2;
-  const x = padding;
-  const y = height - boxHeight - padding;
+  const frameInset = Math.max(12, Math.round(scale * .018));
+  const textLeft = frameInset + padding;
+  const textRight = width - frameInset - padding;
+  const contentWidth = textRight - textLeft;
+  const policyY = height - frameInset - padding * .62;
+  const detailsY = policyY - policySize - padding * .5;
+  const namesY = detailsY - metaSize - padding * .55;
+  const dividerY = namesY - metaSize - padding * .72;
 
   context.save();
   context.filter = 'none';
   context.globalCompositeOperation = 'source-over';
-  const vignette = context.createLinearGradient(0, 0, 0, height);
-  vignette.addColorStop(0, 'rgba(20, 12, 18, .2)');
-  vignette.addColorStop(.52, 'rgba(20, 12, 18, 0)');
-  vignette.addColorStop(1, 'rgba(20, 12, 18, .55)');
-  context.fillStyle = vignette;
-  context.fillRect(0, 0, width, height);
-
-  const frameInset = Math.max(10, Math.round(width * .012));
-  context.strokeStyle = 'rgba(255, 208, 163, .9)';
-  context.lineWidth = Math.max(4, Math.round(width * .005));
+  context.strokeStyle = 'rgba(255, 218, 183, .8)';
+  context.lineWidth = Math.max(2, Math.round(scale * .003));
   context.strokeRect(frameInset, frameInset, width - frameInset * 2, height - frameInset * 2);
-  context.strokeStyle = 'rgba(255, 255, 255, .28)';
-  context.lineWidth = Math.max(1, Math.round(width * .0015));
-  context.strokeRect(frameInset * 1.65, frameInset * 1.65, width - frameInset * 3.3, height - frameInset * 3.3);
 
-  context.fillStyle = 'rgba(20, 12, 18, .86)';
-  context.beginPath();
-  if (typeof context.roundRect === 'function') context.roundRect(x, y, boxWidth, boxHeight, Math.max(14, width * .014));
-  else context.rect(x, y, boxWidth, boxHeight);
-  context.fill();
+  const cornerLength = Math.max(28, Math.round(scale * .065));
+  context.strokeStyle = 'rgba(255, 255, 255, .5)';
+  context.lineWidth = Math.max(1, Math.round(scale * .0015));
+  [[frameInset, frameInset, 1, 1], [width - frameInset, frameInset, -1, 1], [frameInset, height - frameInset, 1, -1], [width - frameInset, height - frameInset, -1, -1]].forEach(([x, y, dx, dy]) => {
+    context.beginPath();
+    context.moveTo(x, y + dy * cornerLength);
+    context.lineTo(x, y);
+    context.lineTo(x + dx * cornerLength, y);
+    context.stroke();
+  });
 
-  context.strokeStyle = 'rgba(255, 208, 163, .48)';
-  context.lineWidth = Math.max(1, Math.round(width * .0015));
-  context.stroke();
-
-  context.fillStyle = '#e8768a';
-  context.font = `900 ${headerSize}px system-ui, sans-serif`;
-  context.fillText('PRIVATE ECARD · DP MASTER OF ROMANCE', x + padding, y + padding + headerSize);
-
-  context.fillStyle = '#ffd0a3';
-  context.font = `700 ${titleSize}px "Apple Color Emoji", "Segoe UI Emoji", system-ui, sans-serif`;
-  context.textBaseline = 'alphabetic';
-  const titleY = y + padding + headerSize + titleSize + padding * .35;
-  context.fillText('From the heart ❤️', x + padding, titleY);
-
-  context.fillStyle = '#fff8f1';
   context.font = `italic 500 ${messageSize}px Georgia, serif`;
-  const messageLines = wrapCardText(context, message, boxWidth - padding * 2, 2);
-  const messageY = titleY + messageLineHeight + padding * .35;
-  messageLines.forEach((line, index) => context.fillText(line, x + padding, messageY + index * messageLineHeight));
-  const messageRows = Math.max(2, messageLines.length);
+  const messageLines = wrapCardText(context, message, contentWidth, 2);
+  const messageLastY = dividerY - padding * .65;
+  const messageFirstY = messageLastY - Math.max(0, messageLines.length - 1) * messageLineHeight;
+  const titleY = messageFirstY - messageSize - padding * .62;
+  const headerY = titleY - titleSize - padding * .48;
+  const gradientStart = Math.max(height * .5, headerY - padding * 2.2);
+  const vignette = context.createLinearGradient(0, gradientStart, 0, height);
+  vignette.addColorStop(0, 'rgba(18, 9, 15, 0)');
+  vignette.addColorStop(.36, 'rgba(18, 9, 15, .55)');
+  vignette.addColorStop(1, 'rgba(14, 7, 12, .96)');
+  context.fillStyle = vignette;
+  context.fillRect(0, gradientStart, width, height - gradientStart);
 
-  context.fillStyle = '#fff8f1';
-  context.font = `700 ${metaSize}px system-ui, sans-serif`;
-  const recipientY = messageY + messageRows * messageLineHeight + padding * .35;
-  context.fillText(fitStampText(context, `For: ${recipient} · From: ${sender}`, boxWidth - padding * 2), x + padding, recipientY);
+  context.textAlign = 'left';
+  context.textBaseline = 'alphabetic';
+  context.fillStyle = '#ffb1bd';
+  context.font = `900 ${headerSize}px system-ui, sans-serif`;
+  context.fillText('PRIVATE ECARD  ·  DP MASTER OF ROMANCE', textLeft, headerY);
 
-  context.fillStyle = '#d7c7d0';
+  context.fillStyle = '#ffe0bd';
+  context.font = `700 ${titleSize}px Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif`;
+  context.shadowColor = 'rgba(255, 187, 157, .2)';
+  context.shadowBlur = Math.max(8, scale * .018);
+  context.fillText('From the heart ❤️', textLeft, titleY);
+  context.shadowBlur = 0;
+
+  context.fillStyle = '#fffaf5';
+  context.font = `italic 500 ${messageSize}px Georgia, serif`;
+  messageLines.forEach((line, index) => context.fillText(line, textLeft, messageFirstY + index * messageLineHeight));
+
+  const divider = context.createLinearGradient(textLeft, 0, textRight, 0);
+  divider.addColorStop(0, 'rgba(255, 208, 163, .75)');
+  divider.addColorStop(.7, 'rgba(255, 208, 163, .18)');
+  divider.addColorStop(1, 'rgba(255, 208, 163, 0)');
+  context.fillStyle = divider;
+  context.fillRect(textLeft, dividerY, contentWidth, Math.max(1, scale * .002));
+
+  context.fillStyle = '#fffaf5';
+  context.font = `800 ${metaSize}px system-ui, sans-serif`;
+  context.textAlign = 'left';
+  context.fillText(fitStampText(context, `For ${recipient}`, contentWidth * .46), textLeft, namesY);
+  context.textAlign = 'right';
+  context.fillText(fitStampText(context, `From ${sender}`, contentWidth * .46), textRight, namesY);
+
+  context.fillStyle = '#d9cbd3';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(timestamp, x + padding, recipientY + metaSize + padding * .42);
+  context.textAlign = 'left';
+  context.fillText(timestamp, textLeft, detailsY);
 
-  const policyLabel = `Policy: ${POLICY_URL}`;
-  context.font = `500 ${policySize}px system-ui, sans-serif`;
-  while (policySize > 9 && context.measureText(policyLabel).width > boxWidth - padding * 2) {
-    policySize -= 1;
-    context.font = `500 ${policySize}px system-ui, sans-serif`;
-  }
   context.fillStyle = '#f4d6a2';
-  context.fillText(policyLabel, x + padding, y + boxHeight - padding * .55);
+  context.font = `600 ${policySize}px system-ui, sans-serif`;
+  context.fillText(fitStampText(context, `FAIR USE  ·  ${POLICY_DISPLAY}`, contentWidth), textLeft, policyY);
 
-  const sealRadius = Math.max(24, Math.round(width * .035));
-  const sealX = x + boxWidth - padding - sealRadius;
-  const sealY = y + padding + titleSize * .95;
+  const sealRadius = Math.max(22, Math.round(scale * .042));
+  const sealX = textRight - sealRadius;
+  const sealY = headerY + titleSize * .65;
   context.beginPath();
-  context.fillStyle = '#8f2f47';
+  context.fillStyle = 'rgba(155, 54, 80, .94)';
   context.arc(sealX, sealY, sealRadius, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = 'rgba(255,208,163,.72)';
-  context.lineWidth = Math.max(2, width * .002);
+  context.strokeStyle = 'rgba(255, 218, 183, .85)';
+  context.lineWidth = Math.max(2, scale * .002);
   context.stroke();
-  context.fillStyle = '#ffd0a3';
+  context.fillStyle = '#ffe0bd';
   context.font = `700 ${Math.round(sealRadius * .85)}px Georgia, serif`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
@@ -586,10 +604,11 @@ function drawPrivacyEdits(context, basePhoto, width, height) {
 function resetPrivacyEditor() {
   privacyElements = [];
   activePrivacyIndex = -1;
+  privacyDrag = null;
   updatePrivacyPreview();
 }
 
-function startEmojiEditor() {
+function startEmojiEditor(resetLayers = true) {
   ecardOpened = false;
   capturedDataUrl = null;
   capturedImage.src = basePhotoDataUrl;
@@ -599,10 +618,14 @@ function startEmojiEditor() {
   liveControls.hidden = true;
   captureControls.hidden = true;
   ecardEnvelope.hidden = true;
+  ecardEnvelope.classList.remove('opening');
+  animatedStamp.hidden = true;
+  animatedStamp.classList.remove('play');
   emojiEditor.hidden = false;
   cameraLive.classList.add('editing');
-  resetPrivacyEditor();
-  setCameraStatus('Optional: add emoji, blur or pixel layers. Tap the photo to position the active layer.');
+  if (resetLayers) resetPrivacyEditor();
+  else updatePrivacyPreview();
+  setCameraStatus('Choose a layer, then drag it anywhere on the photo. The card finish is added afterwards.');
   window.requestAnimationFrame(updatePrivacyPreview);
 }
 
@@ -634,6 +657,7 @@ async function sealEcard() {
 function setCameraStatus(message) {
   cameraStatus.textContent = message;
   cameraLiveStatus.textContent = message;
+  editorStatus.textContent = message;
 }
 
 function updateShareAvailability() {
@@ -864,6 +888,7 @@ async function loadPhotoFile(file) {
 }
 
 function retakePhoto() {
+  privacyDrag = null;
   const usedPhoneCamera = captureSource === 'file';
   if (usedPhoneCamera) {
     closeCamera();
@@ -894,6 +919,7 @@ function retakePhoto() {
 
 function closeCamera() {
   stopCamera();
+  privacyDrag = null;
   document.body.classList.remove('camera-active');
   capturedDataUrl = null;
   basePhotoDataUrl = null;
@@ -990,26 +1016,83 @@ privacyButtons.forEach(button => button.addEventListener('click', () => {
   privacyElements.push(element);
   activePrivacyIndex = privacyElements.length - 1;
   updatePrivacyPreview();
-  setCameraStatus(`${element.type === 'emoji' ? 'Emoji' : element.type === 'blur' ? 'Blur' : 'Pixel layer'} added. Tap the photo to position it, or add another layer.`);
+  setCameraStatus(`${element.type === 'emoji' ? 'Emoji' : element.type === 'blur' ? 'Blur' : 'Pixel layer'} added. Drag it on the photo; tap a layer to select it.`);
 }));
+
+function clampPrivacyElement(element) {
+  const horizontalEdge = Math.min(.48, element.size / 2);
+  const bounds = displayedPhotoBounds();
+  const verticalSize = bounds.height ? element.size * bounds.width / bounds.height : element.size;
+  const verticalEdge = Math.min(.48, verticalSize / 2);
+  element.x = Math.min(1 - horizontalEdge, Math.max(horizontalEdge, element.x));
+  element.y = Math.min(1 - verticalEdge, Math.max(verticalEdge, element.y));
+}
+
+function privacyPointerPosition(event) {
+  const imageRect = capturedImage.getBoundingClientRect();
+  const bounds = displayedPhotoBounds();
+  return {
+    x: (event.clientX - imageRect.left - bounds.left) / bounds.width,
+    y: (event.clientY - imageRect.top - bounds.top) / bounds.height,
+    bounds,
+  };
+}
+
 emojiSizeRange.addEventListener('input', () => {
   const activeElement = activePrivacyElement();
   if (!activeElement) return;
   activeElement.size = Number(emojiSizeRange.value) / 100;
+  clampPrivacyElement(activeElement);
   emojiSizeValue.value = `${emojiSizeRange.value}%`;
   updatePrivacyPreview();
 });
 capturedImage.addEventListener('pointerdown', event => {
-  const activeElement = activePrivacyElement();
-  if (emojiEditor.hidden || !activeElement) return;
+  if (emojiEditor.hidden || !privacyElements.length) return;
   event.preventDefault();
-  const imageRect = capturedImage.getBoundingClientRect();
-  const bounds = displayedPhotoBounds();
-  const localX = event.clientX - imageRect.left;
-  const localY = event.clientY - imageRect.top;
-  activeElement.x = Math.min(.98, Math.max(.02, (localX - bounds.left) / bounds.width));
-  activeElement.y = Math.min(.98, Math.max(.02, (localY - bounds.top) / bounds.height));
+  const point = privacyPointerPosition(event);
+  let selectedIndex = -1;
+  for (let index = privacyElements.length - 1; index >= 0; index -= 1) {
+    const element = privacyElements[index];
+    const distance = Math.hypot((point.x - element.x) * point.bounds.width, (point.y - element.y) * point.bounds.height);
+    if (distance <= point.bounds.width * element.size * .58) {
+      selectedIndex = index;
+      break;
+    }
+  }
+  if (selectedIndex >= 0) activePrivacyIndex = selectedIndex;
+  const activeElement = activePrivacyElement();
+  if (selectedIndex < 0) {
+    activeElement.x = point.x;
+    activeElement.y = point.y;
+    clampPrivacyElement(activeElement);
+  }
+  privacyDrag = {
+    pointerId: event.pointerId,
+    offsetX: selectedIndex >= 0 ? point.x - activeElement.x : 0,
+    offsetY: selectedIndex >= 0 ? point.y - activeElement.y : 0,
+  };
+  capturedImage.setPointerCapture?.(event.pointerId);
   updatePrivacyPreview();
+  setCameraStatus('Layer selected. Drag to move it, then use the size slider below.');
+});
+capturedImage.addEventListener('pointermove', event => {
+  if (!privacyDrag || privacyDrag.pointerId !== event.pointerId) return;
+  event.preventDefault();
+  const point = privacyPointerPosition(event);
+  const activeElement = activePrivacyElement();
+  activeElement.x = point.x - privacyDrag.offsetX;
+  activeElement.y = point.y - privacyDrag.offsetY;
+  clampPrivacyElement(activeElement);
+  updatePrivacyPreview();
+});
+capturedImage.addEventListener('pointerup', event => {
+  if (!privacyDrag || privacyDrag.pointerId !== event.pointerId) return;
+  capturedImage.releasePointerCapture?.(event.pointerId);
+  privacyDrag = null;
+  setCameraStatus('Position saved. Add another layer or make the e-card.');
+});
+capturedImage.addEventListener('pointercancel', () => {
+  privacyDrag = null;
 });
 undoPrivacyButton.addEventListener('click', () => {
   privacyElements.pop();
@@ -1032,6 +1115,7 @@ captureButton.addEventListener('click', takePhoto);
 editorRetakeButton.addEventListener('click', retakePhoto);
 sealEcardButton.addEventListener('click', sealEcard);
 retakeButton.addEventListener('click', retakePhoto);
+editCardButton.addEventListener('click', () => startEmojiEditor(false));
 closeCameraButton.addEventListener('click', closeCamera);
 closeCaptureButton.addEventListener('click', closeCamera);
 unlockShareButton.addEventListener('click', () => {

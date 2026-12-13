@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header class="topbar">
@@ -180,6 +180,7 @@
         </div>
 
         <div id="cameraLive" class="camera-live" hidden>
+          <div id="cameraViewport" class="camera-viewport">
           <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
           <img id="capturedImage" alt="Your locally created private e-card" hidden>
           <canvas id="cameraCanvas" hidden></canvas>
@@ -200,29 +201,6 @@
           </div>
 
           <div id="placedEmoji" class="privacy-preview-layer" hidden aria-hidden="true"></div>
-          <div id="emojiEditor" class="emoji-editor" hidden>
-            <div class="emoji-editor-copy">
-              <strong>Privacy layers</strong>
-              <span>Add as many as you need. Tap the photo to move the active layer.</span>
-            </div>
-            <div class="emoji-palette" role="group" aria-label="Add a privacy layer">
-              <button type="button" data-privacy="blur" aria-pressed="false">Blur</button>
-              <button type="button" data-privacy="pixel" aria-pressed="false">Pixel</button>
-              <button type="button" data-privacy="emoji" data-value="❤️" aria-pressed="false" aria-label="Add heart emoji">❤️</button>
-              <button type="button" data-privacy="emoji" data-value="😊" aria-pressed="false" aria-label="Add smiling emoji">😊</button>
-              <button type="button" data-privacy="emoji" data-value="🌸" aria-pressed="false" aria-label="Add flower emoji">🌸</button>
-              <button type="button" data-privacy="emoji" data-value="⭐" aria-pressed="false" aria-label="Add star emoji">⭐</button>
-              <button type="button" data-privacy="emoji" data-value="☁️" aria-pressed="false" aria-label="Add cloud emoji">☁️</button>
-              <button type="button" data-privacy="emoji" data-value="🫶" aria-pressed="false" aria-label="Add heart hands emoji">🫶</button>
-            </div>
-            <label class="emoji-size" for="emojiSizeRange"><span>Active layer size</span><input id="emojiSizeRange" type="range" min="12" max="40" value="22"><output id="emojiSizeValue">22%</output></label>
-            <div class="emoji-editor-actions">
-              <button id="undoPrivacyButton" type="button" disabled>Undo</button>
-              <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
-              <button id="editorRetakeButton" type="button">Retake</button>
-              <button id="sealEcardButton" type="button">Seal e-card</button>
-            </div>
-          </div>
 
           <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
             <div class="camera-grid"></div>
@@ -250,10 +228,37 @@
 
           <div id="captureControls" class="camera-controls capture-controls" hidden>
             <button id="retakeButton" type="button">Retake</button>
+            <button id="editCardButton" type="button">Edit card</button>
             <button id="downloadPhotoButton" class="download-photo" type="button">Download card</button>
             <button id="unlockShareButton" class="unlock-share" type="button">Complete wait</button>
             <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share e-card</button>
             <button id="closeCaptureButton" type="button">Close</button>
+          </div>
+          </div>
+
+          <div id="emojiEditor" class="emoji-editor" hidden>
+            <div class="emoji-editor-copy">
+              <strong>Edit the photo</strong>
+              <span>1 · Add a layer &nbsp; 2 · Drag it on the photo &nbsp; 3 · Resize it</span>
+            </div>
+            <div class="emoji-palette" role="group" aria-label="Add a privacy layer">
+              <button type="button" data-privacy="blur" aria-pressed="false">Blur</button>
+              <button type="button" data-privacy="pixel" aria-pressed="false">Pixel</button>
+              <button type="button" data-privacy="emoji" data-value="❤️" aria-pressed="false" aria-label="Add heart emoji">❤️</button>
+              <button type="button" data-privacy="emoji" data-value="😊" aria-pressed="false" aria-label="Add smiling emoji">😊</button>
+              <button type="button" data-privacy="emoji" data-value="🌸" aria-pressed="false" aria-label="Add flower emoji">🌸</button>
+              <button type="button" data-privacy="emoji" data-value="⭐" aria-pressed="false" aria-label="Add star emoji">⭐</button>
+              <button type="button" data-privacy="emoji" data-value="☁️" aria-pressed="false" aria-label="Add cloud emoji">☁️</button>
+              <button type="button" data-privacy="emoji" data-value="🫶" aria-pressed="false" aria-label="Add heart hands emoji">🫶</button>
+            </div>
+            <label class="emoji-size" for="emojiSizeRange"><span>Active layer size</span><input id="emojiSizeRange" type="range" min="10" max="38" value="22"><output id="emojiSizeValue">22%</output></label>
+            <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Choose a layer, then drag it anywhere on the photo.</p>
+            <div class="emoji-editor-actions">
+              <button id="undoPrivacyButton" type="button" disabled>Undo</button>
+              <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
+              <button id="editorRetakeButton" type="button">Retake</button>
+              <button id="sealEcardButton" type="button">Make e-card</button>
+            </div>
           </div>
         </div>
       </div>
@@ -279,6 +284,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

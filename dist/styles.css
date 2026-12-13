@@ -209,12 +209,15 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-file-launch:focus-within { outline: 3px solid var(--lime); outline-offset: 3px; }
 .camera-file-button { width: 100%; padding: 14px 18px; border: 1px solid var(--warm); border-radius: 11px; color: var(--warm); background: rgba(255,208,163,.06); font-weight: 900; cursor: pointer; }
 .camera-file-button:disabled { border-color: #413442; color: #756a72; background: transparent; cursor: not-allowed; }
-.camera-live { position: relative; min-height: 610px; overflow: hidden; background: #08070a; }
-.camera-live video, .camera-live > img { width: 100%; height: 610px; display: block; object-fit: cover; background: #08070a; }
+.camera-live { min-height: 610px; background: #08070a; }
+.camera-viewport { position: relative; min-height: 610px; overflow: hidden; background: #08070a; }
+.camera-viewport video, .camera-viewport > img { width: 100%; height: 610px; display: block; background: #08070a; }
+.camera-viewport video { object-fit: cover; }
+.camera-viewport > img { object-fit: contain; }
 .camera-live.mirror video { transform: scaleX(-1); }
-.camera-live > img[hidden], .camera-live video[hidden] { display: none; }
-.camera-live.editing > img { object-fit: contain; cursor: crosshair; }
-.camera-live.editing .camera-live-status { top: 14px; bottom: auto; padding: 7px 10px; border-radius: 999px; background: rgba(12,9,13,.72); }
+.camera-viewport > img[hidden], .camera-viewport video[hidden] { display: none; }
+.camera-live.editing .camera-viewport > img { object-fit: contain; cursor: grab; touch-action: none; }
+.camera-live.editing .camera-live-status { display: none; }
 .privacy-preview-layer { position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
 .privacy-preview-layer[hidden], .emoji-editor[hidden] { display: none; }
 .privacy-preview { position: absolute; display: grid; place-items: center; border-radius: 50%; line-height: 1; transform: translate(-50%,-50%); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
@@ -222,7 +225,7 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .privacy-preview.blur { border: 1px solid rgba(255,255,255,.55); background: rgba(235,219,229,.18); backdrop-filter: blur(14px); }
 .privacy-preview.pixel { border: 1px solid rgba(255,255,255,.55); background: repeating-conic-gradient(rgba(23,13,22,.86) 0 25%, rgba(244,214,162,.72) 0 50%) 0 0/18px 18px; opacity: .9; }
 .privacy-preview.active { outline: 2px solid var(--warm); outline-offset: 4px; }
-.emoji-editor { position: absolute; z-index: 7; left: 50%; bottom: 14px; width: min(calc(100% - 28px), 680px); padding: 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; color: white; background: rgba(16,10,17,.88); box-shadow: 0 18px 55px rgba(0,0,0,.48); backdrop-filter: blur(18px); transform: translateX(-50%); }
+.emoji-editor { position: relative; z-index: 7; width: 100%; padding: 16px; border-top: 1px solid rgba(255,255,255,.18); color: white; background: linear-gradient(145deg, #21151e, #120e14); box-shadow: 0 -18px 55px rgba(0,0,0,.34); }
 .emoji-editor-copy { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
 .emoji-editor-copy strong { color: var(--warm); font-size: .92rem; }
 .emoji-editor-copy span { color: #cbbac5; font-size: .78rem; }
@@ -233,6 +236,7 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .emoji-size { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 11px; color: #ddd1d9; font-size: .78rem; }
 .emoji-size input { margin: 0; }
 .emoji-size output { min-width: 38px; color: var(--warm); font-variant-numeric: tabular-nums; }
+.editor-status { min-height: 1.3em; margin: 9px 0 0; color: #cbbac5; font-size: .75rem; line-height: 1.4; }
 .emoji-editor-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 11px; }
 .emoji-editor-actions button { border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 10px 16px; color: white; background: transparent; font-weight: 850; cursor: pointer; }
 .emoji-editor-actions button:disabled { opacity: .38; cursor: not-allowed; }
@@ -415,9 +419,12 @@ footer i { font-style: normal; }
   .preset-grid { grid-template-columns: repeat(2, 1fr); }
   .tips-section { padding: 80px 0; }
   .camera-section { margin-top: 75px; }
-  .camera-stage, .camera-placeholder, .camera-live { min-height: 520px; }
-  .camera-live video, .camera-live > img { height: 520px; }
-  .emoji-editor { bottom: 10px; width: calc(100% - 20px); padding: 11px; }
+  .camera-stage, .camera-placeholder, .camera-live, .camera-viewport { min-height: 520px; }
+  .camera-live.editing { min-height: 0; }
+  .camera-live.editing .camera-viewport { min-height: 430px; height: min(62svh, 520px); }
+  .camera-viewport video, .camera-viewport > img { height: 520px; }
+  .camera-live.editing .camera-viewport > img { height: 100%; }
+  .emoji-editor { width: 100%; padding: 14px 12px 16px; }
   .emoji-editor-copy { align-items: flex-start; flex-direction: column; gap: 3px; }
   .emoji-palette { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .emoji-editor-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
