@@ -144,7 +144,7 @@ document.querySelectorAll('.position-buttons button').forEach(button => button.a
 roomSelect.addEventListener('change', () => { state.room = roomSelect.value; updateVisuals(); });
 
 copyButton.addEventListener('click', async () => {
-  const plan = `DP Master of Romance — my romantic lighting plan\nMood: ${presets[state.preset].label}\nRoom: ${roomSelect.options[roomSelect.selectedIndex].text}\nLight: ${positions[state.position].text}\nBrightness: ${brightnessValue.value}\nColor: ${warmthValue.value}\nSoftness: ${softnessValue.value}\n\n${rooms[state.room].title} ${rooms[state.room].body}\n\nOnly send when it has been clearly invited.`;
+  const plan = `Heartfirst — my romantic lighting plan\nMood: ${presets[state.preset].label}\nRoom: ${roomSelect.options[roomSelect.selectedIndex].text}\nLight: ${positions[state.position].text}\nBrightness: ${brightnessValue.value}\nColor: ${warmthValue.value}\nSoftness: ${softnessValue.value}\n\n${rooms[state.room].title} ${rooms[state.room].body}\n\nOnly send when it has been clearly invited.`;
   try {
     await navigator.clipboard.writeText(plan);
     copyStatus.textContent = 'Your light plan is copied.';
@@ -263,6 +263,7 @@ const emojiEditor = document.querySelector('#emojiEditor');
 const privacyButtons = [...document.querySelectorAll('[data-privacy]')];
 const emojiSizeRange = document.querySelector('#emojiSizeRange');
 const emojiSizeValue = document.querySelector('#emojiSizeValue');
+const maxCoverButton = document.querySelector('#maxCoverButton');
 const editorStatus = document.querySelector('#editorStatus');
 const undoPrivacyButton = document.querySelector('#undoPrivacyButton');
 const clearPrivacyButton = document.querySelector('#clearPrivacyButton');
@@ -299,7 +300,7 @@ let basePhotoHeight = 0;
 let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
-let capturedFileName = 'dp-master-of-romance-ecard.jpg';
+let capturedFileName = 'heartfirst-private-card.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 const POLICY_DISPLAY = POLICY_URL.replace(/^https?:\/\//, '');
 
@@ -414,7 +415,7 @@ function drawPhotoStamp(context, width, height) {
   context.textBaseline = 'alphabetic';
   context.fillStyle = '#ffb1bd';
   context.font = `900 ${headerSize}px system-ui, sans-serif`;
-  context.fillText('PRIVATE ECARD  ·  DP MASTER OF ROMANCE', textLeft, headerY);
+  context.fillText('PRIVATE PHOTO CARD  ·  HEARTFIRST', textLeft, headerY);
 
   context.fillStyle = '#ffe0bd';
   context.font = `700 ${titleSize}px Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif`;
@@ -468,7 +469,7 @@ function drawPhotoStamp(context, width, height) {
   context.restore();
 
   const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
-  capturedFileName = `ecard-for-${safeRecipient}.jpg`;
+  capturedFileName = `heartfirst-card-for-${safeRecipient}.jpg`;
 }
 
 function loadImage(dataUrl) {
@@ -510,6 +511,7 @@ function updatePrivacyControls() {
   undoPrivacyButton.disabled = privacyElements.length === 0;
   clearPrivacyButton.disabled = privacyElements.length === 0;
   emojiSizeRange.disabled = !activeElement;
+  maxCoverButton.disabled = !activeElement || activeElement.type === 'emoji';
   if (activeElement) {
     emojiSizeRange.value = Math.round(activeElement.size * 100);
     emojiSizeValue.value = `${emojiSizeRange.value}%`;
@@ -577,8 +579,11 @@ function drawPrivacyEdits(context, basePhoto, width, height) {
     context.beginPath();
     context.arc(x, y, size / 2, 0, Math.PI * 2);
     context.clip();
-    context.filter = `blur(${Math.max(14, width * .018)}px)`;
+    context.filter = `blur(${Math.max(34, width * .055)}px) saturate(.45)`;
     context.drawImage(basePhoto, 0, 0, width, height);
+    context.filter = 'none';
+    context.fillStyle = 'rgba(24, 13, 22, .22)';
+    context.fillRect(0, 0, width, height);
     context.restore();
   });
 
@@ -632,7 +637,7 @@ function startEmojiEditor(resetLayers = true) {
 async function sealEcard() {
   if (!basePhotoDataUrl) return;
   sealEcardButton.disabled = true;
-  setCameraStatus('Sealing your private e-card…');
+  setCameraStatus('Finishing your private Heartfirst card…');
   try {
     const basePhoto = await loadImage(basePhotoDataUrl);
     cameraCanvas.width = basePhotoWidth;
@@ -926,7 +931,7 @@ function closeCamera() {
   basePhotoWidth = 0;
   basePhotoHeight = 0;
   captureSource = null;
-  capturedFileName = 'dp-master-of-romance-ecard.jpg';
+  capturedFileName = 'heartfirst-private-card.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
   emojiEditor.hidden = true;
@@ -961,7 +966,7 @@ async function sharePhoto() {
     const file = new File([blob], capturedFileName, { type: 'image/jpeg' });
     const shareData = {
       files: [file],
-      title: 'A private e-card from the heart',
+      title: 'A private Heartfirst card',
       text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
     };
 
@@ -1011,7 +1016,7 @@ privacyButtons.forEach(button => button.addEventListener('click', () => {
     value: button.dataset.value || '',
     x: .5,
     y: .5,
-    size: Number(emojiSizeRange.value || 22) / 100,
+    size: button.dataset.privacy === 'emoji' ? .22 : .32,
   };
   privacyElements.push(element);
   activePrivacyIndex = privacyElements.length - 1;
@@ -1045,6 +1050,16 @@ emojiSizeRange.addEventListener('input', () => {
   clampPrivacyElement(activeElement);
   emojiSizeValue.value = `${emojiSizeRange.value}%`;
   updatePrivacyPreview();
+});
+maxCoverButton.addEventListener('click', () => {
+  const activeElement = activePrivacyElement();
+  if (!activeElement || activeElement.type === 'emoji') return;
+  activeElement.size = .9;
+  activeElement.x = .5;
+  activeElement.y = .5;
+  clampPrivacyElement(activeElement);
+  updatePrivacyPreview();
+  setCameraStatus(`Maximum ${activeElement.type} coverage applied. Drag it vertically to cover the exact area.`);
 });
 capturedImage.addEventListener('pointerdown', event => {
   if (emojiEditor.hidden || !privacyElements.length) return;

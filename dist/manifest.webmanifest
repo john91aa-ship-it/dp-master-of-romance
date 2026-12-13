@@ -1,12 +1,12 @@
 {
-  "name": "DP Master of Romance",
-  "short_name": "DP Romance",
-  "description": "A private romantic e-card with thoughtful lighting, consent and an unhurried photo flow.",
+  "name": "Heartfirst",
+  "short_name": "Heartfirst",
+  "description": "Private romantic photo cards with thoughtful lighting, consent and local-only editing.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#120d14",
-  "theme_color": "#120d14",
+  "background_color": "#100b12",
+  "theme_color": "#100b12",
   "icons": [
     {
       "src": "icon.svg",

@@ -4,35 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0e12">
-  <meta name="description" content="Create a private romantic e-card with thoughtful lighting, consent and an unhurried photo flow. Everything stays local.">
+  <meta name="description" content="Heartfirst helps you create private photo cards with thoughtful lighting, consent and local-only editing.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="DP Master">
-  <title>DP Master of Romance — intimate photos with intention</title>
+  <meta name="apple-mobile-web-app-title" content="Heartfirst">
+  <title>Heartfirst — private photo cards with intention</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="DP Master of Romance home">
+    <a class="brand" href="#top" aria-label="Heartfirst home">
       <span class="brand-mark" aria-hidden="true"><i></i></span>
-      <span><strong>DP MASTER</strong> OF ROMANCE</span>
+      <span><strong>HEART</strong>FIRST</span>
     </a>
     <div class="topbar-actions">
       <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
-      <button class="top-camera-button" type="button" data-camera-jump>Start e-card</button>
+      <button class="top-camera-button" type="button" data-camera-jump>Create card</button>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <div>
-        <p class="kicker">INTIMATE PHOTOS · MADE WITH INTENTION</p>
-        <h1>Good light.<br><em>Better intention.</em></h1>
+        <p class="kicker">PRIVATE PHOTO CARDS · MADE WITH CARE</p>
+        <h1>Make it private.<br><em>Keep it heartfelt.</em></h1>
       </div>
       <div class="hero-copy-block">
-        <p class="hero-copy">A private e-card should come from the heart—not from a hurry. Write the note, choose the light, pause, take the photo and open the envelope together.</p>
+        <p class="hero-copy">Heartfirst turns a thoughtful photo into a private romantic card. Write first, shape the light, pause, protect what matters and only then choose whether to share.</p>
         <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Create a private e-card</button>
         <small>Nothing is uploaded. Your photo stays on your device.</small>
       </div>
@@ -65,7 +65,7 @@
 
       <div class="ecard-envelope-preview" aria-live="polite">
         <div class="preview-letter">
-          <small>PRIVATE ECARD</small>
+          <small>HEARTFIRST PRIVATE CARD</small>
           <strong>From the heart ❤️</strong>
           <p id="ecardMessagePreview">Made slowly, with care, and just for you.</p>
           <span id="ecardRecipientPreview">For: Someone special</span>
@@ -188,7 +188,7 @@
           <div id="ecardEnvelope" class="ecard-envelope" hidden>
             <div class="ecard-envelope-flap" aria-hidden="true"></div>
             <div class="ecard-envelope-face">
-              <small>A PRIVATE ECARD FOR</small>
+              <small>A HEARTFIRST CARD FOR</small>
               <strong id="envelopeRecipient">Someone special</strong>
               <span aria-hidden="true">♥</span>
               <button id="openEcardButton" type="button">Open your e-card</button>
@@ -251,7 +251,7 @@
               <button type="button" data-privacy="emoji" data-value="☁️" aria-pressed="false" aria-label="Add cloud emoji">☁️</button>
               <button type="button" data-privacy="emoji" data-value="🫶" aria-pressed="false" aria-label="Add heart hands emoji">🫶</button>
             </div>
-            <label class="emoji-size" for="emojiSizeRange"><span>Active layer size</span><input id="emojiSizeRange" type="range" min="10" max="38" value="22"><output id="emojiSizeValue">22%</output></label>
+            <div class="emoji-size"><label for="emojiSizeRange">Active layer size</label><input id="emojiSizeRange" type="range" min="10" max="90" value="22"><output id="emojiSizeValue">22%</output><button id="maxCoverButton" type="button" disabled>Max cover</button></div>
             <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Choose a layer, then drag it anywhere on the photo.</p>
             <div class="emoji-editor-actions">
               <button id="undoPrivacyButton" type="button" disabled>Undo</button>
@@ -280,10 +280,10 @@
   </main>
 
   <footer>
-    <span>© 2026 DP Master of Romance · For consenting adults.</span>
+    <span>© 2026 Heartfirst Studio · For consenting adults.</span>
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
