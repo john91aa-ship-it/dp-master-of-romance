@@ -236,6 +236,7 @@ const cameraLive = document.querySelector('#cameraLive');
 const cameraVideo = document.querySelector('#cameraVideo');
 const capturedImage = document.querySelector('#capturedImage');
 const cameraCanvas = document.querySelector('#cameraCanvas');
+const animatedStamp = document.querySelector('#animatedStamp');
 const cameraOverlay = document.querySelector('#cameraOverlay');
 const liveControls = document.querySelector('#liveControls');
 const captureControls = document.querySelector('#captureControls');
@@ -357,6 +358,20 @@ function updateShareAvailability() {
   }
 }
 
+function playStampAnimation() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  animatedStamp.hidden = false;
+  animatedStamp.classList.remove('play');
+  void animatedStamp.offsetWidth;
+  animatedStamp.classList.add('play');
+}
+
+animatedStamp.addEventListener('animationend', event => {
+  if (event.animationName !== 'stamp-arrive') return;
+  animatedStamp.hidden = true;
+  animatedStamp.classList.remove('play');
+});
+
 function openCameraStudio() {
   setFlowStep(1);
   lightStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -424,6 +439,8 @@ async function openCamera() {
     cameraLive.classList.toggle('mirror', facingMode === 'user');
     cameraVideo.hidden = false;
     capturedImage.hidden = true;
+    animatedStamp.hidden = true;
+    animatedStamp.classList.remove('play');
     cameraOverlay.hidden = false;
     liveControls.hidden = false;
     captureControls.hidden = true;
@@ -476,6 +493,7 @@ function takePhoto() {
   cameraOverlay.hidden = true;
   liveControls.hidden = true;
   captureControls.hidden = false;
+  playStampAnimation();
   setFlowStep(3);
   updateShareAvailability();
 }
@@ -516,6 +534,7 @@ async function loadPhotoFile(file) {
     cameraOverlay.hidden = true;
     liveControls.hidden = true;
     captureControls.hidden = false;
+    playStampAnimation();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
@@ -534,6 +553,8 @@ function retakePhoto() {
     return;
   }
   capturedImage.hidden = true;
+  animatedStamp.hidden = true;
+  animatedStamp.classList.remove('play');
   capturedImage.removeAttribute('src');
   cameraVideo.hidden = false;
   cameraOverlay.hidden = false;
@@ -552,6 +573,8 @@ function closeCamera() {
   capturedFileName = 'dp-master-of-romance.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
+  animatedStamp.hidden = true;
+  animatedStamp.classList.remove('play');
   capturedImage.removeAttribute('src');
   cameraLive.hidden = true;
   cameraPlaceholder.hidden = false;

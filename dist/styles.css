@@ -187,6 +187,28 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-live video, .camera-live > img { width: 100%; height: 610px; display: block; object-fit: cover; background: #08070a; }
 .camera-live.mirror video { transform: scaleX(-1); }
 .camera-live > img[hidden], .camera-live video[hidden] { display: none; }
+.animated-stamp { position: absolute; z-index: 4; left: 50%; bottom: 116px; width: max-content; max-width: calc(100% - 36px); padding: 14px 22px; overflow: hidden; border: 1px solid rgba(255,208,163,.58); border-radius: 999px; color: #ffd0a3; background: rgba(20,12,18,.82); box-shadow: 0 0 0 1px rgba(232,118,138,.12), 0 14px 46px rgba(0,0,0,.4); backdrop-filter: blur(15px); transform: translateX(-50%); pointer-events: none; }
+.animated-stamp[hidden] { display: none; }
+.animated-stamp.play { animation: stamp-arrive 2.8s cubic-bezier(.2,.82,.22,1) both; }
+.animated-stamp span { position: relative; z-index: 2; display: block; font: 700 clamp(1rem, 3.8vw, 1.35rem)/1.1 Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif; letter-spacing: .01em; text-shadow: 0 0 18px rgba(255,208,163,.3); white-space: nowrap; }
+.animated-stamp b { display: inline-block; font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: 1.05em; transform-origin: 50% 70%; animation: stamp-heartbeat 1.35s ease-in-out 2 .55s; }
+.animated-stamp i { position: absolute; z-index: 1; top: -50%; bottom: -50%; left: -38%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: rotate(18deg); animation: stamp-shimmer 1.25s ease-out .68s both; }
+@keyframes stamp-arrive {
+  0% { opacity: 0; transform: translateX(-50%) scale(.72) rotate(-5deg); filter: blur(6px); }
+  25% { opacity: 1; transform: translateX(-50%) scale(1.05) rotate(1deg); filter: blur(0); }
+  39%, 82% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translateX(-50%) scale(.98); }
+}
+@keyframes stamp-heartbeat {
+  0%, 38%, 100% { transform: scale(1); }
+  18% { transform: scale(1.3) rotate(-4deg); }
+  28% { transform: scale(1.08); }
+}
+@keyframes stamp-shimmer {
+  0% { left: -38%; opacity: 0; }
+  18% { opacity: 1; }
+  100% { left: 118%; opacity: 0; }
+}
 .camera-overlay { position: absolute; inset: 0; pointer-events: none; }
 .camera-grid { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, rgba(255,255,255,.13) 33.2%, transparent 33.4%, transparent 66%, rgba(255,255,255,.13) 66.2%, transparent 66.4%), linear-gradient(0deg, transparent 33%, rgba(255,255,255,.13) 33.2%, transparent 33.4%, transparent 66%, rgba(255,255,255,.13) 66.2%, transparent 66.4%); opacity: .48; }
 .light-guide { position: absolute; top: 16%; left: clamp(72px, var(--camera-guide-x, 12%), calc(100% - 72px)); display: grid; justify-items: center; gap: 6px; transform: translateX(-50%); transition: left .3s; }
@@ -325,6 +347,7 @@ footer i { font-style: normal; }
   .camera-section { margin-top: 75px; }
   .camera-stage, .camera-placeholder, .camera-live { min-height: 520px; }
   .camera-live video, .camera-live > img { height: 520px; }
+  .animated-stamp { bottom: 132px; padding: 12px 18px; }
   .camera-plan-chip { flex-wrap: wrap; }
   .camera-section-integrated { margin: 70px 0; padding: 22px 10px 12px; }
   .camera-intro { padding: 0 10px; }
@@ -344,4 +367,6 @@ footer i { font-style: normal; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .animated-stamp.play, .animated-stamp b, .animated-stamp i { animation: none !important; }
+  .animated-stamp.play { opacity: 1; }
 }
