@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0e12">
+  <meta name="description" content="A romantic lighting guide for thoughtful adult intimate photos. No upload, everything stays local.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DP Master">
+  <title>DP Master of Romance — intimate photos with intention</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="DP Master of Romance home">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span><strong>DP MASTER</strong> OF ROMANCE</span>
+    </a>
+    <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="kicker">INTIMATE PHOTOS · MADE WITH INTENTION</p>
+        <h1>Good light.<br><em>Better intention.</em></h1>
+      </div>
+      <p class="hero-copy">An intimate photo should come from the heart—not from a hurry. Slow down, choose a mood, and build a lighting plan that feels thoughtful, mutual and unmistakably yours.</p>
+    </section>
+
+    <section class="lab" aria-label="Interactive romantic lighting guide">
+      <div class="preview-column">
+        <div id="scene" class="scene preset-soft" aria-label="Abstract lighting preview">
+          <div class="scene-topline">
+            <span>LIVE LIGHT PREVIEW</span>
+            <span id="sceneLabel">Soft & tender</span>
+          </div>
+          <div class="light-beam" aria-hidden="true"></div>
+          <div class="backdrop" aria-hidden="true"></div>
+          <div class="subject" aria-hidden="true">
+            <div class="subject-head"></div>
+            <div class="subject-body"></div>
+          </div>
+          <div class="phone-frame" aria-hidden="true">
+            <span></span>
+          </div>
+          <div class="scene-caption">
+            <span class="caption-number" id="scoreValue">88</span>
+            <span><strong>LIGHT SCORE</strong><small id="scoreText">Ready for a thoughtful test</small></span>
+          </div>
+        </div>
+
+        <div class="position-control" aria-label="Position of the light source">
+          <div>
+            <span class="section-label">WHERE IS YOUR LIGHT?</span>
+            <p>Choose its direction relative to the camera.</p>
+          </div>
+          <div class="position-buttons" role="radiogroup" aria-label="Light direction">
+            <button type="button" data-position="left" aria-pressed="true">Left 45°</button>
+            <button type="button" data-position="front" aria-pressed="false">Front</button>
+            <button type="button" data-position="right" aria-pressed="false">Right 45°</button>
+            <button type="button" data-position="back" aria-pressed="false">Backlight</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">YOUR LIGHT RECIPE</span>
+            <h2>Set the mood</h2>
+          </div>
+          <span id="presetBadge" class="preset-badge">SOFT</span>
+        </div>
+
+        <div class="control-block">
+          <span class="section-label">MOOD</span>
+          <div class="preset-grid" role="radiogroup" aria-label="Lighting mood">
+            <button class="preset active" type="button" data-preset="soft" aria-pressed="true"><span class="preset-icon soft-icon"></span><b>Tender</b><small>Soft glow</small></button>
+            <button class="preset" type="button" data-preset="dramatic" aria-pressed="false"><span class="preset-icon dramatic-icon"></span><b>Film</b><small>Contrast</small></button>
+            <button class="preset" type="button" data-preset="warm" aria-pressed="false"><span class="preset-icon warm-icon"></span><b>Candle</b><small>Intimate</small></button>
+            <button class="preset" type="button" data-preset="clean" aria-pressed="false"><span class="preset-icon clean-icon"></span><b>Dawn</b><small>Honest</small></button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label class="section-label" for="roomSelect">ROOM & LIGHT SOURCE</label>
+          <div class="select-wrap">
+            <select id="roomSelect">
+              <option value="window">Daytime · window light</option>
+              <option value="lamp">Bedroom · one lamp</option>
+              <option value="bathroom">Bathroom · mirror light</option>
+              <option value="night">Evening · phone or LED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider-row" for="brightnessRange">
+            <span><b>Brightness</b><output id="brightnessValue">+0.3</output></span>
+            <input id="brightnessRange" type="range" min="-20" max="20" value="3">
+          </label>
+          <label class="slider-row" for="warmthRange">
+            <span><b>Color</b><output id="warmthValue">4200K</output></span>
+            <input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200">
+          </label>
+          <label class="slider-row" for="softnessRange">
+            <span><b>Softness</b><output id="softnessValue">82%</output></span>
+            <input id="softnessRange" type="range" min="10" max="100" value="82">
+          </label>
+        </div>
+
+        <div id="recipe" class="recipe" aria-live="polite">
+          <span class="recipe-number">01</span>
+          <div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div>
+        </div>
+
+        <button id="copyButton" class="copy-button" type="button">Copy my light plan</button>
+        <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
+      </aside>
+    </section>
+
+    <section class="pause-section" aria-labelledby="pauseTitle">
+      <div class="pause-orbit" aria-hidden="true"><span>♥</span></div>
+      <div class="pause-copy">
+        <p class="kicker">THE PAUSE BEFORE THE PICTURE</p>
+        <h2 id="pauseTitle">Let it come from the heart.</h2>
+        <p>A good intimate photo is not a reflex. Take one quiet minute to make sure it is wanted, considered and genuinely meant for the person receiving it.</p>
+        <div id="pausePrompt" class="pause-prompt">“Was this photo clearly invited?”</div>
+        <button id="pauseButton" class="pause-button" type="button">Begin the 60-second pause</button>
+        <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
+        <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">No rush. The intention is part of the picture.</p>
+      </div>
+    </section>
+
+    <section class="tips-section" aria-labelledby="tipsTitle">
+      <div class="tips-intro">
+        <p class="kicker">SMALL CHOICES SHAPE THE FEELING</p>
+        <h2 id="tipsTitle">Details that change the whole mood.</h2>
+        <p>You do not need an expensive setup. A window, a pale wall and a little patience can feel more intimate than any studio.</p>
+      </div>
+      <div id="tipsGrid" class="tips-grid">
+        <article class="tip-card featured"><span>YOUR #1 TIP</span><h3>Make the light larger</h3><p>Use a thin white curtain or bounce a lamp off a pale wall. Larger light creates softer, more romantic transitions.</p></article>
+        <article class="tip-card"><span>CAMERA</span><h3>Lens first</h3><p>A quick wipe with a soft cloth removes the foggy phone glow immediately.</p></article>
+        <article class="tip-card"><span>EXPOSURE</span><h3>A touch darker</h3><p>Tap the brightest area and lower exposure slightly. It keeps detail and adds atmosphere.</p></article>
+      </div>
+    </section>
+
+    <section class="safety-section" aria-labelledby="safetyTitle">
+      <div class="safety-copy">
+        <p class="kicker">BEFORE YOU SEND</p>
+        <h2 id="safetyTitle">The consent & privacy check.</h2>
+        <p>Only send an intimate photo when it has been explicitly invited. These choices remain in your browser.</p>
+      </div>
+      <div class="checklist">
+        <label><input type="checkbox"><span><b>It was clearly invited</b><small>No guessing, no surprise, no pressure.</small></span></label>
+        <label><input type="checkbox"><span><b>Everyone is an adult</b><small>All people involved are 18+ and freely consenting.</small></span></label>
+        <label><input type="checkbox"><span><b>Identifying details are handled</b><small>Face, tattoos, mail, mirrors, names and location.</small></span></label>
+        <label><input type="checkbox"><span><b>I would still feel good tomorrow</b><small>Send from confidence and care—not an impulse.</small></span></label>
+        <div class="privacy-meter"><span id="privacyFill"></span><p id="privacyText">0/4 checked</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 DP Master of Romance · For consenting adults.</span>
+    <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
