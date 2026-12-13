@@ -260,9 +260,11 @@ const openEcardButton = document.querySelector('#openEcardButton');
 const animatedStamp = document.querySelector('#animatedStamp');
 const placedEmoji = document.querySelector('#placedEmoji');
 const emojiEditor = document.querySelector('#emojiEditor');
-const emojiButtons = [...document.querySelectorAll('[data-emoji]')];
+const privacyButtons = [...document.querySelectorAll('[data-privacy]')];
 const emojiSizeRange = document.querySelector('#emojiSizeRange');
 const emojiSizeValue = document.querySelector('#emojiSizeValue');
+const undoPrivacyButton = document.querySelector('#undoPrivacyButton');
+const clearPrivacyButton = document.querySelector('#clearPrivacyButton');
 const editorRetakeButton = document.querySelector('#editorRetakeButton');
 const sealEcardButton = document.querySelector('#sealEcardButton');
 const cameraOverlay = document.querySelector('#cameraOverlay');
@@ -292,10 +294,8 @@ let ecardOpened = false;
 let basePhotoDataUrl = null;
 let basePhotoWidth = 0;
 let basePhotoHeight = 0;
-let selectedEmoji = '';
-let emojiX = .5;
-let emojiY = .5;
-let emojiSize = .22;
+let privacyElements = [];
+let activePrivacyIndex = -1;
 let capturedFileName = 'dp-master-of-romance-ecard.jpg';
 const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 
@@ -476,33 +476,117 @@ function displayedPhotoBounds() {
   return { left: (width - drawnWidth) / 2, top: 0, width: drawnWidth, height };
 }
 
-function updateEmojiPreview() {
-  placedEmoji.textContent = selectedEmoji;
-  placedEmoji.hidden = !selectedEmoji || emojiEditor.hidden;
-  if (!selectedEmoji || emojiEditor.hidden) return;
-  const bounds = displayedPhotoBounds();
-  placedEmoji.style.left = `${bounds.left + bounds.width * emojiX}px`;
-  placedEmoji.style.top = `${bounds.top + bounds.height * emojiY}px`;
-  placedEmoji.style.fontSize = `${Math.max(42, bounds.width * emojiSize)}px`;
+function activePrivacyElement() {
+  return privacyElements[activePrivacyIndex] || null;
 }
 
-function drawEmojiShield(context, width, height) {
-  if (!selectedEmoji) return;
-  const size = Math.max(42, width * emojiSize);
-  const x = width * emojiX;
-  const y = height * emojiY;
+function updatePrivacyControls() {
+  const activeElement = activePrivacyElement();
+  privacyButtons.forEach(button => {
+    const active = Boolean(activeElement)
+      && button.dataset.privacy === activeElement.type
+      && (activeElement.type !== 'emoji' || button.dataset.value === activeElement.value);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  undoPrivacyButton.disabled = privacyElements.length === 0;
+  clearPrivacyButton.disabled = privacyElements.length === 0;
+  emojiSizeRange.disabled = !activeElement;
+  if (activeElement) {
+    emojiSizeRange.value = Math.round(activeElement.size * 100);
+    emojiSizeValue.value = `${emojiSizeRange.value}%`;
+  } else {
+    emojiSizeRange.value = 22;
+    emojiSizeValue.value = '—';
+  }
+}
+
+function updatePrivacyPreview() {
+  placedEmoji.replaceChildren();
+  placedEmoji.hidden = privacyElements.length === 0 || emojiEditor.hidden;
+  updatePrivacyControls();
+  if (placedEmoji.hidden) return;
+  const bounds = displayedPhotoBounds();
+  privacyElements.forEach((element, index) => {
+    const preview = document.createElement('span');
+    const size = Math.max(42, bounds.width * element.size);
+    preview.className = `privacy-preview ${element.type}${index === activePrivacyIndex ? ' active' : ''}`;
+    preview.style.left = `${bounds.left + bounds.width * element.x}px`;
+    preview.style.top = `${bounds.top + bounds.height * element.y}px`;
+    preview.style.width = `${size}px`;
+    preview.style.height = `${size}px`;
+    if (element.type === 'emoji') {
+      preview.textContent = element.value;
+      preview.style.fontSize = `${size}px`;
+    }
+    placedEmoji.append(preview);
+  });
+}
+
+function drawPixelLayer(context, basePhoto, element, width, height) {
+  const diameter = Math.max(42, width * element.size);
+  const radius = diameter / 2;
+  const centerX = width * element.x;
+  const centerY = height * element.y;
+  const sourceX = Math.max(0, centerX - radius);
+  const sourceY = Math.max(0, centerY - radius);
+  const sourceWidth = Math.min(width - sourceX, diameter - Math.max(0, radius - centerX));
+  const sourceHeight = Math.min(height - sourceY, diameter - Math.max(0, radius - centerY));
+  const mosaic = document.createElement('canvas');
+  mosaic.width = Math.max(4, Math.round(sourceWidth / 28));
+  mosaic.height = Math.max(4, Math.round(sourceHeight / 28));
+  const mosaicContext = mosaic.getContext('2d');
+  mosaicContext.drawImage(basePhoto, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, mosaic.width, mosaic.height);
   context.save();
-  context.filter = 'none';
-  context.globalCompositeOperation = 'source-over';
   context.beginPath();
-  context.arc(x, y, size * .5, 0, Math.PI * 2);
-  context.fillStyle = 'rgba(20, 12, 18, .2)';
-  context.fill();
-  context.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText(selectedEmoji, x, y + size * .04);
+  context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  context.clip();
+  context.imageSmoothingEnabled = false;
+  context.drawImage(mosaic, sourceX, sourceY, sourceWidth, sourceHeight);
   context.restore();
+}
+
+function drawPrivacyEdits(context, basePhoto, width, height) {
+  privacyElements.filter(element => element.type !== 'emoji').forEach(element => {
+    const size = Math.max(42, width * element.size);
+    const x = width * element.x;
+    const y = height * element.y;
+    if (element.type === 'pixel') {
+      drawPixelLayer(context, basePhoto, element, width, height);
+      return;
+    }
+    context.save();
+    context.beginPath();
+    context.arc(x, y, size / 2, 0, Math.PI * 2);
+    context.clip();
+    context.filter = `blur(${Math.max(14, width * .018)}px)`;
+    context.drawImage(basePhoto, 0, 0, width, height);
+    context.restore();
+  });
+
+  privacyElements.filter(element => element.type === 'emoji').forEach(element => {
+    const size = Math.max(42, width * element.size);
+    const x = width * element.x;
+    const y = height * element.y;
+    context.save();
+    context.filter = 'none';
+    context.globalCompositeOperation = 'source-over';
+    context.beginPath();
+    context.arc(x, y, size * .5, 0, Math.PI * 2);
+    context.fillStyle = 'rgba(20, 12, 18, .2)';
+    context.fill();
+    context.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(element.value, x, y + size * .04);
+    context.restore();
+  });
+}
+
+function resetPrivacyEditor() {
+  privacyElements = [];
+  activePrivacyIndex = -1;
+  updatePrivacyPreview();
 }
 
 function startEmojiEditor() {
@@ -517,8 +601,9 @@ function startEmojiEditor() {
   ecardEnvelope.hidden = true;
   emojiEditor.hidden = false;
   cameraLive.classList.add('editing');
-  setCameraStatus('Optional: choose an emoji shield, then tap the photo to position it.');
-  window.requestAnimationFrame(updateEmojiPreview);
+  resetPrivacyEditor();
+  setCameraStatus('Optional: add emoji, blur or pixel layers. Tap the photo to position the active layer.');
+  window.requestAnimationFrame(updatePrivacyPreview);
 }
 
 async function sealEcard() {
@@ -531,7 +616,7 @@ async function sealEcard() {
     cameraCanvas.height = basePhotoHeight;
     const context = cameraCanvas.getContext('2d');
     context.drawImage(basePhoto, 0, 0, basePhotoWidth, basePhotoHeight);
-    drawEmojiShield(context, basePhotoWidth, basePhotoHeight);
+    drawPrivacyEdits(context, basePhoto, basePhotoWidth, basePhotoHeight);
     drawPhotoStamp(context, basePhotoWidth, basePhotoHeight);
     capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
     capturedImage.src = capturedDataUrl;
@@ -894,32 +979,51 @@ senderInput.addEventListener('input', () => {
 messageInput.addEventListener('input', () => {
   ecardMessagePreview.textContent = currentMessage();
 });
-emojiButtons.forEach(button => button.addEventListener('click', () => {
-  selectedEmoji = button.dataset.emoji;
-  emojiButtons.forEach(item => {
-    const active = item === button;
-    item.classList.toggle('active', active);
-    item.setAttribute('aria-pressed', String(active));
-  });
-  updateEmojiPreview();
+privacyButtons.forEach(button => button.addEventListener('click', () => {
+  const element = {
+    type: button.dataset.privacy,
+    value: button.dataset.value || '',
+    x: .5,
+    y: .5,
+    size: Number(emojiSizeRange.value || 22) / 100,
+  };
+  privacyElements.push(element);
+  activePrivacyIndex = privacyElements.length - 1;
+  updatePrivacyPreview();
+  setCameraStatus(`${element.type === 'emoji' ? 'Emoji' : element.type === 'blur' ? 'Blur' : 'Pixel layer'} added. Tap the photo to position it, or add another layer.`);
 }));
 emojiSizeRange.addEventListener('input', () => {
-  emojiSize = Number(emojiSizeRange.value) / 100;
+  const activeElement = activePrivacyElement();
+  if (!activeElement) return;
+  activeElement.size = Number(emojiSizeRange.value) / 100;
   emojiSizeValue.value = `${emojiSizeRange.value}%`;
-  updateEmojiPreview();
+  updatePrivacyPreview();
 });
 capturedImage.addEventListener('pointerdown', event => {
-  if (emojiEditor.hidden || !selectedEmoji) return;
+  const activeElement = activePrivacyElement();
+  if (emojiEditor.hidden || !activeElement) return;
   event.preventDefault();
   const imageRect = capturedImage.getBoundingClientRect();
   const bounds = displayedPhotoBounds();
   const localX = event.clientX - imageRect.left;
   const localY = event.clientY - imageRect.top;
-  emojiX = Math.min(.98, Math.max(.02, (localX - bounds.left) / bounds.width));
-  emojiY = Math.min(.98, Math.max(.02, (localY - bounds.top) / bounds.height));
-  updateEmojiPreview();
+  activeElement.x = Math.min(.98, Math.max(.02, (localX - bounds.left) / bounds.width));
+  activeElement.y = Math.min(.98, Math.max(.02, (localY - bounds.top) / bounds.height));
+  updatePrivacyPreview();
 });
-window.addEventListener('resize', updateEmojiPreview);
+undoPrivacyButton.addEventListener('click', () => {
+  privacyElements.pop();
+  activePrivacyIndex = privacyElements.length - 1;
+  updatePrivacyPreview();
+  setCameraStatus(privacyElements.length ? 'Last layer removed.' : 'All privacy layers removed.');
+});
+clearPrivacyButton.addEventListener('click', () => {
+  privacyElements = [];
+  activePrivacyIndex = -1;
+  updatePrivacyPreview();
+  setCameraStatus('All privacy layers removed.');
+});
+window.addEventListener('resize', updatePrivacyPreview);
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
