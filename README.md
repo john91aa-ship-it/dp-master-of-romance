@@ -10,12 +10,12 @@ The app runs directly in a modern browser. No Play Store or App Store is require
 
 ## Highlights
 
-- romantic lighting presets and a live abstract preview;
-- one integrated studio where the light plan remains visible inside the private camera;
-- local capture with retake, download and native device sharing;
-- room-specific light recipes;
-- a 60-second pause before the picture;
-- explicit consent and privacy checks;
+- one continuous page: shape the light, pause and reflect, then take the photo;
+- a live private camera with the active light plan inside the viewfinder;
+- a phone-camera or photo-picker fallback when live camera access is unavailable;
+- local preview, retake, download and native device sharing;
+- room-specific light recipes and romantic presets;
+- explicit adult, invitation and “still good tomorrow” checks;
 - no photo upload, account or tracking;
 - installable as a PWA and available offline after the first visit.
 

@@ -196,7 +196,10 @@ pauseButton.addEventListener('click', () => {
 
 const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
 const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
+const cameraTomorrowCheck = document.querySelector('#cameraTomorrowCheck');
 const startCameraButton = document.querySelector('#startCameraButton');
+const fallbackCameraButton = document.querySelector('#fallbackCameraButton');
+const cameraFileInput = document.querySelector('#cameraFileInput');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
 const cameraLive = document.querySelector('#cameraLive');
@@ -219,44 +222,30 @@ const cameraDirection = document.querySelector('#cameraDirection');
 const cameraRecipeTitle = document.querySelector('#cameraRecipeTitle');
 const cameraRecipeBody = document.querySelector('#cameraRecipeBody');
 const cameraLiveStatus = document.querySelector('#cameraLiveStatus');
-const planTab = document.querySelector('#planTab');
-const cameraTab = document.querySelector('#cameraTab');
-const planView = document.querySelector('#planView');
 const cameraView = document.querySelector('#cameraView');
 
 let cameraStream = null;
 let facingMode = 'user';
 let capturedDataUrl = null;
+let capturedFile = null;
 
 function setCameraStatus(message) {
   cameraStatus.textContent = message;
   cameraLiveStatus.textContent = message;
 }
 
-function showStudioView(view) {
-  const cameraIsActive = view === 'camera';
-  planView.hidden = cameraIsActive;
-  cameraView.hidden = !cameraIsActive;
-  planTab.classList.toggle('active', !cameraIsActive);
-  cameraTab.classList.toggle('active', cameraIsActive);
-  planTab.setAttribute('aria-selected', String(!cameraIsActive));
-  cameraTab.setAttribute('aria-selected', String(cameraIsActive));
-
-  if (!cameraIsActive && (cameraStream || capturedDataUrl)) closeCamera();
-}
-
 function openCameraStudio() {
-  showStudioView('camera');
-  document.querySelector('.lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
 }
 
 function updateCameraConsent() {
-  const ready = cameraAdultCheck.checked && cameraInviteCheck.checked;
+  const ready = cameraAdultCheck.checked && cameraInviteCheck.checked && cameraTomorrowCheck.checked;
   startCameraButton.disabled = !ready;
+  fallbackCameraButton.disabled = !ready;
   setCameraStatus(ready
-    ? 'Ready. Your browser will ask for camera permission.'
-    : 'Confirm both points to enable the camera.');
+    ? 'Ready. Choose the live camera or your phone camera.'
+    : 'Confirm all three points to enable the camera.');
 }
 
 function updateCameraGuide() {
@@ -282,24 +271,38 @@ function stopCamera() {
 }
 
 async function openCamera() {
-  if (!cameraAdultCheck.checked || !cameraInviteCheck.checked) return;
+  if (!cameraAdultCheck.checked || !cameraInviteCheck.checked || !cameraTomorrowCheck.checked) return;
   if (!navigator.mediaDevices?.getUserMedia) {
-    setCameraStatus('This browser does not support direct camera access.');
+    setCameraStatus('Live camera is unavailable here. Use “phone camera / choose photo” instead.');
     return;
   }
 
   stopCamera();
   setCameraStatus('Opening the private camera…');
   try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: { ideal: facingMode },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
-      },
-    });
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+      });
+    } catch (preferredError) {
+      if (preferredError.name === 'NotAllowedError' || preferredError.name === 'SecurityError') throw preferredError;
+      cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
     cameraVideo.srcObject = cameraStream;
+    if (cameraVideo.readyState < 1) {
+      await new Promise(resolve => {
+        const timer = window.setTimeout(resolve, 3000);
+        cameraVideo.addEventListener('loadedmetadata', () => {
+          window.clearTimeout(timer);
+          resolve();
+        }, { once: true });
+      });
+    }
     await cameraVideo.play();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
@@ -310,18 +313,22 @@ async function openCamera() {
     liveControls.hidden = false;
     captureControls.hidden = true;
     capturedDataUrl = null;
+    capturedFile = null;
     updateCameraGuide();
     setCameraStatus('Live and local. Use the glowing marker to place your key light.');
   } catch (error) {
     stopCamera();
     setCameraStatus(error.name === 'NotAllowedError'
-      ? 'Camera permission was not granted. You can enable it in your browser settings.'
-      : 'The camera could not be opened. Check whether another app is using it.');
+      ? 'Permission was not granted. Use “phone camera / choose photo” or enable camera access.'
+      : 'The live camera could not open. Use “phone camera / choose photo” instead.');
   }
 }
 
 function takePhoto() {
-  if (!cameraStream || !cameraVideo.videoWidth) return;
+  if (!cameraStream || !cameraVideo.videoWidth) {
+    setCameraStatus('The camera image is not ready yet. Wait a moment and try again.');
+    return;
+  }
   const width = cameraVideo.videoWidth;
   const height = cameraVideo.videoHeight;
   cameraCanvas.width = width;
@@ -345,6 +352,7 @@ function takePhoto() {
   cameraContext.restore();
 
   capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+  capturedFile = null;
   capturedImage.src = capturedDataUrl;
   capturedImage.hidden = false;
   cameraVideo.hidden = true;
@@ -354,7 +362,47 @@ function takePhoto() {
   setCameraStatus('Looks good? Download it or open your device share sheet.');
 }
 
+function readPhotoFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(reader.result), { once: true });
+    reader.addEventListener('error', () => reject(reader.error), { once: true });
+    reader.readAsDataURL(file);
+  });
+}
+
+async function loadPhotoFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    setCameraStatus('Choose an image file to continue.');
+    return;
+  }
+
+  try {
+    const dataUrl = await readPhotoFile(file);
+    stopCamera();
+    capturedFile = file;
+    capturedDataUrl = dataUrl;
+    capturedImage.src = dataUrl;
+    capturedImage.hidden = false;
+    cameraVideo.hidden = true;
+    cameraOverlay.hidden = true;
+    liveControls.hidden = true;
+    captureControls.hidden = false;
+    cameraPlaceholder.hidden = true;
+    cameraLive.hidden = false;
+    setCameraStatus('Photo ready. Review it, then download or share when it feels right.');
+  } catch {
+    setCameraStatus('That photo could not be opened. Please choose another one.');
+  }
+}
+
 function retakePhoto() {
+  const usedPhoneCamera = Boolean(capturedFile) && !cameraStream;
+  if (usedPhoneCamera) {
+    closeCamera();
+    cameraFileInput.click();
+    return;
+  }
   capturedImage.hidden = true;
   capturedImage.removeAttribute('src');
   cameraVideo.hidden = false;
@@ -362,12 +410,15 @@ function retakePhoto() {
   liveControls.hidden = false;
   captureControls.hidden = true;
   capturedDataUrl = null;
+  capturedFile = null;
   setCameraStatus('Live and local. Take your time.');
 }
 
 function closeCamera() {
   stopCamera();
   capturedDataUrl = null;
+  capturedFile = null;
+  cameraFileInput.value = '';
   capturedImage.hidden = true;
   capturedImage.removeAttribute('src');
   cameraLive.hidden = true;
@@ -381,8 +432,8 @@ async function sharePhoto() {
   if (!capturedDataUrl) return;
 
   try {
-    const blob = await (await fetch(capturedDataUrl)).blob();
-    const file = new File([blob], 'dp-master-of-romance.jpg', { type: 'image/jpeg' });
+    const blob = capturedFile || await (await fetch(capturedDataUrl)).blob();
+    const file = capturedFile || new File([blob], 'dp-master-of-romance.jpg', { type: 'image/jpeg' });
     const shareData = {
       files: [file],
       title: 'DP Master of Romance',
@@ -407,10 +458,11 @@ async function sharePhoto() {
   }
 }
 
-[cameraAdultCheck, cameraInviteCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
-document.querySelectorAll('[data-studio-view]').forEach(button => button.addEventListener('click', () => showStudioView(button.dataset.studioView)));
+[cameraAdultCheck, cameraInviteCheck, cameraTomorrowCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
 document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
 startCameraButton.addEventListener('click', openCamera);
+fallbackCameraButton.addEventListener('click', () => cameraFileInput.click());
+cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
@@ -424,7 +476,7 @@ downloadPhotoButton.addEventListener('click', () => {
   if (!capturedDataUrl) return;
   const link = document.createElement('a');
   link.href = capturedDataUrl;
-  link.download = 'dp-master-of-romance.jpg';
+  link.download = capturedFile?.name || 'dp-master-of-romance.jpg';
   link.click();
   setCameraStatus('Downloaded to your device.');
 });
