@@ -27,6 +27,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .brand-mark i { width: 13px; height: 13px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 20px var(--lime); }
 .local-badge { display: inline-flex; gap: 7px; align-items: center; color: #c9c7cd; font-size: .75rem; font-weight: 700; }
 .local-badge span { color: #55e39e; font-size: .6rem; }
+.topbar-actions { display: flex; align-items: center; gap: 16px; }
+.top-camera-button { border: 1px solid var(--warm); border-radius: 999px; padding: 10px 15px; color: #28151f; background: var(--warm); font-size: .76rem; font-weight: 900; cursor: pointer; }
 
 main { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
 .hero { min-height: 410px; padding: clamp(68px, 10vw, 120px) 0 70px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 80px; align-items: end; }
@@ -35,12 +37,19 @@ h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 0; font-size: clamp(3.9rem, 9.5vw, 8.5rem); line-height: .78; letter-spacing: -.075em; font-weight: 840; }
 h1 em { color: var(--orange); font-family: Georgia, serif; font-weight: 400; }
 .hero-copy { max-width: 490px; margin-bottom: 6px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+.hero-copy-block { display: grid; justify-items: start; gap: 12px; }
+.hero-copy-block .hero-copy { margin-bottom: 0; }
+.hero-camera-button { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 12px; padding: 15px 19px; color: #28151f; background: var(--warm); box-shadow: 0 12px 35px rgba(232,118,138,.18); font-weight: 900; cursor: pointer; }
+.hero-camera-button span, .camera-tab span { color: var(--orange); font-size: .65rem; }
+.hero-copy-block small { color: #8f818c; font-size: .78rem; }
 
 .lab { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, .75fr); min-height: 760px; border: 1px solid var(--line); background: var(--panel); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,.3); }
 .preview-column { padding: clamp(18px, 3vw, 34px); min-width: 0; border-right: 1px solid var(--line); }
 .studio-mode-tabs { min-height: 48px; display: flex; align-items: center; gap: 7px; margin-bottom: 16px; }
 .studio-mode-tabs button { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; color: var(--muted); background: #111015; font-size: .73rem; font-weight: 850; cursor: pointer; }
 .studio-mode-tabs button.active { color: #28151f; border-color: var(--warm); background: var(--warm); }
+.studio-mode-tabs .camera-tab { border-color: rgba(232,118,138,.7); color: var(--text); box-shadow: inset 0 0 0 1px rgba(232,118,138,.08); }
+.studio-mode-tabs .camera-tab.active { border-color: var(--warm); color: #28151f; }
 .studio-mode-tabs > span { margin-left: auto; color: #7f7580; font-size: .66rem; font-weight: 750; }
 .studio-view[hidden] { display: none; }
 .scene { --light-x: 16%; --light-color: 255, 220, 180; --light-opacity: .68; --softness: 82px; height: 580px; border-radius: 16px; overflow: hidden; position: relative; background: linear-gradient(150deg, #211522, #0c090e); isolation: isolate; }
@@ -242,6 +251,8 @@ footer i { font-style: normal; }
   .topbar { padding: 0 14px; }
   .local-badge { font-size: 0; }
   .local-badge span { font-size: .65rem; }
+  .topbar-actions { gap: 9px; }
+  .top-camera-button { padding: 9px 12px; font-size: .7rem; }
   .hero { min-height: 360px; padding-top: 70px; }
   h1 { font-size: clamp(3.7rem, 20vw, 6.2rem); }
   .preview-column { padding: 10px; }

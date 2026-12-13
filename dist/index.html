@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -19,7 +19,10 @@
       <span class="brand-mark" aria-hidden="true"><i></i></span>
       <span><strong>DP MASTER</strong> OF ROMANCE</span>
     </a>
-    <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
+    <div class="topbar-actions">
+      <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
+      <button class="top-camera-button" type="button" data-camera-entry>Take a photo</button>
+    </div>
   </header>
 
   <main id="top">
@@ -28,14 +31,18 @@
         <p class="kicker">INTIMATE PHOTOS · MADE WITH INTENTION</p>
         <h1>Good light.<br><em>Better intention.</em></h1>
       </div>
-      <p class="hero-copy">An intimate photo should come from the heart—not from a hurry. Slow down, choose a mood, and build a lighting plan that feels thoughtful, mutual and unmistakably yours.</p>
+      <div class="hero-copy-block">
+        <p class="hero-copy">An intimate photo should come from the heart—not from a hurry. Slow down, choose a mood, and build a lighting plan that feels thoughtful, mutual and unmistakably yours.</p>
+        <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Open the private camera</button>
+        <small>Nothing is uploaded. Your photo stays on your device.</small>
+      </div>
     </section>
 
     <section class="lab" aria-label="Integrated light plan and private camera studio">
       <div class="preview-column">
         <div class="studio-mode-tabs" role="tablist" aria-label="Studio view">
-          <button id="planTab" class="active" type="button" role="tab" aria-selected="true" data-studio-view="plan">Light plan</button>
-          <button id="cameraTab" type="button" role="tab" aria-selected="false" data-studio-view="camera">Camera</button>
+          <button id="planTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="planView" data-studio-view="plan">Light plan</button>
+          <button id="cameraTab" class="camera-tab" type="button" role="tab" aria-selected="false" aria-controls="cameraView" data-studio-view="camera"><span aria-hidden="true">●</span> Take a photo</button>
           <span>One plan · one camera · one private flow</span>
         </div>
 
@@ -201,6 +208,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

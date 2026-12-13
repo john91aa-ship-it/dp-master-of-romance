@@ -245,6 +245,12 @@ function showStudioView(view) {
   if (!cameraIsActive && (cameraStream || capturedDataUrl)) closeCamera();
 }
 
+function openCameraStudio() {
+  showStudioView('camera');
+  document.querySelector('.lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
+}
+
 function updateCameraConsent() {
   const ready = cameraAdultCheck.checked && cameraInviteCheck.checked;
   startCameraButton.disabled = !ready;
@@ -403,6 +409,7 @@ async function sharePhoto() {
 
 [cameraAdultCheck, cameraInviteCheck].forEach(input => input.addEventListener('change', updateCameraConsent));
 document.querySelectorAll('[data-studio-view]').forEach(button => button.addEventListener('click', () => showStudioView(button.dataset.studioView)));
+document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
 startCameraButton.addEventListener('click', openCamera);
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
