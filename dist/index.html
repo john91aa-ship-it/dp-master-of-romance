@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -114,7 +114,7 @@
       <div class="pause-copy">
         <p class="kicker">STEP 2 · THE PAUSE BEFORE THE PICTURE</p>
         <h2 id="pauseTitle">Let it come from the heart.</h2>
-        <p>A good intimate photo is not a reflex. Confirm the three essentials, then take fifteen quiet seconds before opening the camera.</p>
+        <p>A good intimate photo is not a reflex. Confirm the three essentials and take fifteen quiet seconds. Sharing stays locked until this pause is complete.</p>
         <div class="reflection-checks">
           <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18+</b><small>Adults only</small></span></label>
           <label><input id="cameraInviteCheck" type="checkbox"><span><b>Clearly invited</b><small>No surprise or pressure</small></span></label>
@@ -186,7 +186,8 @@
           <div id="captureControls" class="camera-controls capture-controls" hidden>
             <button id="retakeButton" type="button">Retake</button>
             <button id="downloadPhotoButton" class="download-photo" type="button">Download</button>
-            <button id="sharePhotoButton" class="share-photo" type="button">Share photo</button>
+            <button id="unlockShareButton" class="unlock-share" type="button">Complete wait</button>
+            <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share photo</button>
             <button id="closeCaptureButton" type="button">Close</button>
           </div>
         </div>
@@ -213,6 +214,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

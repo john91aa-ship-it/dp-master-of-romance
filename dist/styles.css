@@ -207,7 +207,9 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .shutter b { color: #28151f; font-size: .78rem; }
 .shutter:active span { transform: scale(.86); }
 .camera-controls .download-photo { min-width: 126px; padding: 11px 14px; border-radius: 999px; color: #26161d; background: var(--warm); }
+.camera-controls .unlock-share { min-width: 112px; padding: 11px 14px; border-radius: 999px; color: #28151f; background: var(--lime); }
 .camera-controls .share-photo { min-width: 110px; padding: 11px 14px; border-radius: 999px; color: white; background: var(--orange); }
+.camera-controls .share-photo:disabled { opacity: .42; cursor: not-allowed; }
 .capture-controls { min-width: 330px; justify-content: center; }
 
 .pause-section { margin: 110px 0 0; padding: clamp(38px, 7vw, 82px); display: grid; grid-template-columns: .55fr 1.45fr; gap: clamp(40px, 8vw, 100px); align-items: center; border: 1px solid #553143; border-radius: 28px; background: radial-gradient(circle at 18% 50%, rgba(232,118,138,.24), transparent 25rem), linear-gradient(135deg, #2b1721, #171118); }

@@ -217,8 +217,9 @@ pauseButton.addEventListener('click', () => {
       clearInterval(pauseTimer);
       pauseTimer = null;
       flowReady = true;
+      updateShareAvailability();
       pausePrompt.textContent = '“Now make it honest, beautiful and wanted.”';
-      pauseStatus.textContent = 'Pause complete. Your camera is unlocked.';
+      pauseStatus.textContent = 'Pause complete. Sharing is now unlocked.';
       pauseButton.textContent = 'Pause complete ♥';
       continueToCameraButton.hidden = false;
     }
@@ -244,6 +245,7 @@ const closeCameraButton = document.querySelector('#closeCameraButton');
 const closeCaptureButton = document.querySelector('#closeCaptureButton');
 const retakeButton = document.querySelector('#retakeButton');
 const downloadPhotoButton = document.querySelector('#downloadPhotoButton');
+const unlockShareButton = document.querySelector('#unlockShareButton');
 const sharePhotoButton = document.querySelector('#sharePhotoButton');
 const cameraMood = document.querySelector('#cameraMood');
 const cameraTemperature = document.querySelector('#cameraTemperature');
@@ -258,6 +260,7 @@ let facingMode = 'user';
 let capturedDataUrl = null;
 let captureSource = null;
 let capturedFileName = 'dp-master-of-romance.jpg';
+const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
@@ -288,8 +291,9 @@ function drawPhotoStamp(context, width, height) {
   const padding = Math.max(20, Math.round(width * .025));
   const titleSize = Math.max(22, Math.round(width * .032));
   const metaSize = Math.max(16, Math.round(width * .021));
-  const boxHeight = titleSize + metaSize + padding * 1.8;
-  const boxWidth = Math.min(width - padding * 2, Math.max(width * .48, 390));
+  let policySize = Math.max(12, Math.round(width * .015));
+  const boxHeight = titleSize + metaSize + policySize + padding * 2.45;
+  const boxWidth = width - padding * 2;
   const x = padding;
   const y = height - boxHeight - padding;
 
@@ -309,7 +313,16 @@ function drawPhotoStamp(context, width, height) {
 
   context.fillStyle = '#fff8f1';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(timestamp, x + padding, y + boxHeight - padding * .65);
+  context.fillText(timestamp, x + padding, y + padding + titleSize + metaSize + padding * .38);
+
+  const policyLabel = `Policy: ${POLICY_URL}`;
+  context.font = `500 ${policySize}px system-ui, sans-serif`;
+  while (policySize > 9 && context.measureText(policyLabel).width > boxWidth - padding * 2) {
+    policySize -= 1;
+    context.font = `500 ${policySize}px system-ui, sans-serif`;
+  }
+  context.fillStyle = '#f4d6a2';
+  context.fillText(policyLabel, x + padding, y + boxHeight - padding * .55);
   context.restore();
 
   const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
@@ -328,6 +341,16 @@ function loadImage(dataUrl) {
 function setCameraStatus(message) {
   cameraStatus.textContent = message;
   cameraLiveStatus.textContent = message;
+}
+
+function updateShareAvailability() {
+  sharePhotoButton.disabled = !flowReady;
+  unlockShareButton.hidden = flowReady;
+  if (capturedDataUrl) {
+    setCameraStatus(flowReady
+      ? 'The wait is complete. You can now download or share this photo.'
+      : 'Photo ready. Complete the 15-second wait before sharing.');
+  }
 }
 
 function openCameraStudio() {
@@ -450,7 +473,7 @@ function takePhoto() {
   liveControls.hidden = true;
   captureControls.hidden = false;
   setFlowStep(3);
-  setCameraStatus('Looks good? Download it or open your device share sheet.');
+  updateShareAvailability();
 }
 
 function readPhotoFile(file) {
@@ -493,7 +516,7 @@ async function loadPhotoFile(file) {
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
     setFlowStep(3);
-    setCameraStatus('Photo ready. Review it, then download or share when it feels right.');
+    updateShareAvailability();
   } catch {
     setCameraStatus('That photo could not be opened. Please choose another one.');
   }
@@ -535,6 +558,10 @@ function closeCamera() {
 
 async function sharePhoto() {
   if (!capturedDataUrl) return;
+  if (!flowReady) {
+    setCameraStatus('Complete the 15-second wait in step 2 before sharing.');
+    return;
+  }
 
   try {
     const blob = await (await fetch(capturedDataUrl)).blob();
@@ -542,7 +569,7 @@ async function sharePhoto() {
     const shareData = {
       files: [file],
       title: 'DP Master of Romance',
-      text: `Made with care for ${currentRecipient()} and a thoughtful light plan.`,
+      text: `Made with care for ${currentRecipient()} and a thoughtful light plan. Policy: ${POLICY_URL}`,
     };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -573,6 +600,7 @@ document.querySelectorAll('[data-camera-jump]').forEach(button => button.addEven
 continueToCameraButton.addEventListener('click', () => {
   setFlowStep(3);
   cameraView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (capturedDataUrl) document.body.classList.add('camera-active');
   window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
 });
 startCameraButton.addEventListener('click', openCamera);
@@ -588,6 +616,13 @@ captureButton.addEventListener('click', takePhoto);
 retakeButton.addEventListener('click', retakePhoto);
 closeCameraButton.addEventListener('click', closeCamera);
 closeCaptureButton.addEventListener('click', closeCamera);
+unlockShareButton.addEventListener('click', () => {
+  document.body.classList.remove('camera-active');
+  setFlowStep(2);
+  pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const firstUnchecked = reflectionChecks.find(input => !input.checked);
+  window.setTimeout(() => (firstUnchecked || pauseButton).focus({ preventScroll: true }), 450);
+});
 sharePhotoButton.addEventListener('click', sharePhoto);
 downloadPhotoButton.addEventListener('click', () => {
   if (!capturedDataUrl) return;
@@ -604,5 +639,6 @@ if ('serviceWorker' in navigator) {
 }
 
 setFlowStep(1);
+updateShareAvailability();
 updateReflectionConsent();
 updateVisuals();
