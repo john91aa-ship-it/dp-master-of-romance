@@ -227,6 +227,8 @@ pauseButton.addEventListener('click', () => {
 
 const startCameraButton = document.querySelector('#startCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
+const recipientInput = document.querySelector('#recipientInput');
+const cameraRecipientPreview = document.querySelector('#cameraRecipientPreview');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
 const cameraLive = document.querySelector('#cameraLive');
@@ -254,7 +256,74 @@ const cameraView = document.querySelector('#cameraView');
 let cameraStream = null;
 let facingMode = 'user';
 let capturedDataUrl = null;
-let capturedFile = null;
+let captureSource = null;
+let capturedFileName = 'dp-master-of-romance.jpg';
+
+function currentRecipient() {
+  return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
+}
+
+function photoTimestamp() {
+  return new Intl.DateTimeFormat('en-GB', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
+}
+
+function fitStampText(context, text, maxWidth) {
+  if (context.measureText(text).width <= maxWidth) return text;
+  let shortened = text;
+  while (shortened.length > 1 && context.measureText(`${shortened}…`).width > maxWidth) {
+    shortened = shortened.slice(0, -1);
+  }
+  return `${shortened}…`;
+}
+
+function drawPhotoStamp(context, width, height) {
+  const recipient = currentRecipient();
+  const timestamp = photoTimestamp();
+  const padding = Math.max(20, Math.round(width * .025));
+  const titleSize = Math.max(22, Math.round(width * .032));
+  const metaSize = Math.max(16, Math.round(width * .021));
+  const boxHeight = titleSize + metaSize + padding * 1.8;
+  const boxWidth = Math.min(width - padding * 2, Math.max(width * .48, 390));
+  const x = padding;
+  const y = height - boxHeight - padding;
+
+  context.save();
+  context.filter = 'none';
+  context.globalCompositeOperation = 'source-over';
+  context.fillStyle = 'rgba(20, 12, 18, .78)';
+  context.beginPath();
+  if (typeof context.roundRect === 'function') context.roundRect(x, y, boxWidth, boxHeight, Math.max(14, width * .014));
+  else context.rect(x, y, boxWidth, boxHeight);
+  context.fill();
+
+  context.fillStyle = '#ffd0a3';
+  context.font = `700 ${titleSize}px system-ui, sans-serif`;
+  context.textBaseline = 'alphabetic';
+  context.fillText(fitStampText(context, `For: ${recipient}`, boxWidth - padding * 2), x + padding, y + padding + titleSize);
+
+  context.fillStyle = '#fff8f1';
+  context.font = `500 ${metaSize}px system-ui, sans-serif`;
+  context.fillText(timestamp, x + padding, y + boxHeight - padding * .65);
+  context.restore();
+
+  const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
+  capturedFileName = `dp-for-${safeRecipient}.jpg`;
+}
+
+function loadImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener('load', () => resolve(image), { once: true });
+    image.addEventListener('error', reject, { once: true });
+    image.src = dataUrl;
+  });
+}
 
 function setCameraStatus(message) {
   cameraStatus.textContent = message;
@@ -332,7 +401,7 @@ async function openCamera() {
     liveControls.hidden = false;
     captureControls.hidden = true;
     capturedDataUrl = null;
-    capturedFile = null;
+    captureSource = null;
     updateCameraGuide();
     setCameraStatus('Live and local. Use the glowing marker to place your key light.');
   } catch (error) {
@@ -370,8 +439,10 @@ function takePhoto() {
   cameraContext.fillRect(0, 0, width, height);
   cameraContext.restore();
 
+  drawPhotoStamp(cameraContext, width, height);
+
   capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
-  capturedFile = null;
+  captureSource = 'live';
   capturedImage.src = capturedDataUrl;
   capturedImage.hidden = false;
   cameraVideo.hidden = true;
@@ -399,10 +470,20 @@ async function loadPhotoFile(file) {
 
   try {
     const dataUrl = await readPhotoFile(file);
+    const sourceImage = await loadImage(dataUrl);
     stopCamera();
-    capturedFile = file;
-    capturedDataUrl = dataUrl;
-    capturedImage.src = dataUrl;
+    const maxDimension = 2400;
+    const scale = Math.min(1, maxDimension / Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight));
+    const width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
+    const height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
+    cameraCanvas.width = width;
+    cameraCanvas.height = height;
+    const cameraContext = cameraCanvas.getContext('2d');
+    cameraContext.drawImage(sourceImage, 0, 0, width, height);
+    drawPhotoStamp(cameraContext, width, height);
+    capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+    captureSource = 'file';
+    capturedImage.src = capturedDataUrl;
     capturedImage.hidden = false;
     cameraVideo.hidden = true;
     cameraOverlay.hidden = true;
@@ -419,7 +500,7 @@ async function loadPhotoFile(file) {
 }
 
 function retakePhoto() {
-  const usedPhoneCamera = Boolean(capturedFile) && !cameraStream;
+  const usedPhoneCamera = captureSource === 'file';
   if (usedPhoneCamera) {
     closeCamera();
     cameraFileInput.click();
@@ -432,7 +513,7 @@ function retakePhoto() {
   liveControls.hidden = false;
   captureControls.hidden = true;
   capturedDataUrl = null;
-  capturedFile = null;
+  captureSource = null;
   setCameraStatus('Live and local. Take your time.');
 }
 
@@ -440,7 +521,8 @@ function closeCamera() {
   stopCamera();
   document.body.classList.remove('camera-active');
   capturedDataUrl = null;
-  capturedFile = null;
+  captureSource = null;
+  capturedFileName = 'dp-master-of-romance.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
   capturedImage.removeAttribute('src');
@@ -455,12 +537,12 @@ async function sharePhoto() {
   if (!capturedDataUrl) return;
 
   try {
-    const blob = capturedFile || await (await fetch(capturedDataUrl)).blob();
-    const file = capturedFile || new File([blob], 'dp-master-of-romance.jpg', { type: 'image/jpeg' });
+    const blob = await (await fetch(capturedDataUrl)).blob();
+    const file = new File([blob], capturedFileName, { type: 'image/jpeg' });
     const shareData = {
       files: [file],
       title: 'DP Master of Romance',
-      text: 'Made with care and a thoughtful light plan.',
+      text: `Made with care for ${currentRecipient()} and a thoughtful light plan.`,
     };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -495,6 +577,9 @@ continueToCameraButton.addEventListener('click', () => {
 });
 startCameraButton.addEventListener('click', openCamera);
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
+recipientInput.addEventListener('input', () => {
+  cameraRecipientPreview.textContent = `For: ${currentRecipient()}`;
+});
 switchCameraButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
@@ -508,7 +593,7 @@ downloadPhotoButton.addEventListener('click', () => {
   if (!capturedDataUrl) return;
   const link = document.createElement('a');
   link.href = capturedDataUrl;
-  link.download = capturedFile?.name || 'dp-master-of-romance.jpg';
+  link.download = capturedFileName;
   link.click();
   setCameraStatus('Downloaded to your device.');
 });

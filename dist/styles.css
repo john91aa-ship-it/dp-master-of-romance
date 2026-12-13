@@ -172,6 +172,10 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .camera-heart { width: 116px; height: 116px; margin-bottom: 28px; display: grid; place-items: center; border: 1px solid rgba(244,214,162,.35); border-radius: 50%; color: var(--orange); font: 400 3.2rem/1 Georgia, serif; box-shadow: 0 0 60px rgba(232,118,138,.12), inset 0 0 40px rgba(232,118,138,.08); }
 .camera-placeholder strong { font: 400 1.6rem/1.1 Georgia, serif; color: var(--warm); }
 .camera-placeholder p { max-width: 310px; color: var(--muted); font-size: .82rem; line-height: 1.55; margin: 9px 0 0; }
+.photo-stamp-settings { width: min(100%, 560px); margin-top: 20px; padding: 14px; border: 1px solid rgba(244,214,162,.25); border-radius: 12px; text-align: left; background: rgba(255,255,255,.035); }
+.photo-stamp-settings label > span { display: block; margin-bottom: 8px; color: var(--warm); font-size: .68rem; font-weight: 900; letter-spacing: .13em; }
+.photo-stamp-settings input { width: 100%; padding: 12px 13px; border: 1px solid #5b4454; border-radius: 9px; color: white; background: #171118; }
+.photo-stamp-settings p { max-width: none; margin-top: 8px; font-size: .7rem; }
 .camera-entry-actions { width: min(100%, 560px); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 22px; }
 .camera-entry-actions .camera-start { max-width: none; }
 .camera-file-launch { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
@@ -189,6 +193,7 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .light-guide span { width: 44px; height: 44px; border: 1px solid rgba(var(--camera-light-color, 255,220,180),.9); border-radius: 50%; background: rgba(var(--camera-light-color, 255,220,180),.18); box-shadow: 0 0 44px rgba(var(--camera-light-color, 255,220,180),.85); }
 .light-guide b { color: white; font-size: .55rem; letter-spacing: .12em; text-shadow: 0 2px 6px #000; }
 .camera-plan-chip { position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: flex-end; gap: 6px; }
+.camera-plan-chip { flex-wrap: wrap; }
 .camera-plan-chip span { padding: 7px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: white; background: rgba(15,10,16,.55); backdrop-filter: blur(12px); font-size: .62rem; font-weight: 800; }
 .camera-recipe-overlay { position: absolute; z-index: 3; left: 16px; bottom: 112px; max-width: min(390px, calc(100% - 32px)); padding: 14px 16px; border: 1px solid rgba(244,214,162,.35); border-radius: 13px; color: white; background: rgba(20,12,18,.68); backdrop-filter: blur(15px); }
 .camera-recipe-overlay > span { display: block; color: var(--warm); font-size: .56rem; font-weight: 900; letter-spacing: .14em; margin-bottom: 6px; }

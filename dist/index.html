@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="topbar">
@@ -140,6 +140,10 @@
           <div class="camera-heart" aria-hidden="true">♥</div>
           <strong>Your light plan is ready</strong>
           <p>Take the photo with your phone, or choose the live viewfinder when you want the light overlay.</p>
+          <div class="photo-stamp-settings">
+            <label for="recipientInput"><span>WHO IS THIS FOR?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
+            <p>The recipient and your local date and time are stamped onto the photo when it is made.</p>
+          </div>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
               <span>Take or choose a photo</span>
@@ -162,6 +166,7 @@
               <span id="cameraMood">Soft & tender</span>
               <span id="cameraTemperature">4200K</span>
               <span id="cameraDirection">Left 45°</span>
+              <span id="cameraRecipientPreview">For: Someone special</span>
             </div>
             <div class="camera-recipe-overlay">
               <span>CURRENT LIGHT PLAN</span>
@@ -208,6 +213,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
