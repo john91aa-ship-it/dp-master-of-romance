@@ -1,14 +1,14 @@
-const CACHE = 'ethical-dick-pic-guide-v28';
+const CACHE = 'heartfirst-intimate-photo-guide-v29';
 const ASSETS = [
   './',
   './index.html',
   './partners.html',
   './fair-use.html',
-  './styles.css?v=28',
-  './app.js?v=25',
-  './js/light-plan.js?v=25',
-  './js/privacy-tools.js?v=25',
-  './js/card-renderer.js?v=25',
+  './styles.css?v=29',
+  './app.js?v=29',
+  './js/light-plan.js?v=29',
+  './js/privacy-tools.js?v=29',
+  './js/card-renderer.js?v=29',
   './manifest.webmanifest',
   './icon.svg',
 ];
