@@ -1,9 +1,10 @@
+import { t, getLanguage, onLanguageChange } from './js/i18n.js?v=31';
 import {
   initLightPlan,
   roomSelect,
-} from './js/light-plan.js?v=30';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=30';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=30';
+} from './js/light-plan.js?v=31';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=31';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=31';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -101,7 +102,7 @@ pauseButton.addEventListener('click', () => {
     seconds -= 1;
     pauseFill.style.width = `${(15 - seconds) / 15 * 100}%`;
     pausePrompt.textContent = pausePrompts[Math.min(2, Math.floor((15 - seconds) / 5))];
-    pauseStatus.textContent = `${seconds} seconds. No rush.`;
+    pauseStatus.textContent = t('{seconds} seconds. No rush.', { seconds });
     if (seconds <= 0) {
       clearInterval(pauseTimer);
       pauseTimer = null;
@@ -174,19 +175,19 @@ let capturedFileName = 'heartfirst-intimate-photo.jpg';
 let deferredInstallPrompt = null;
 
 function currentRecipient() {
-  return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
+  return recipientInput.value.trim().replace(/\s+/g, ' ') || t('Someone special');
 }
 
 function currentSender() {
-  return senderInput.value.trim().replace(/\s+/g, ' ') || 'Someone who cares';
+  return senderInput.value.trim().replace(/\s+/g, ' ') || t('Someone who cares');
 }
 
 function currentMessage() {
-  return messageInput.value.trim().replace(/\s+/g, ' ') || 'Made slowly, with care, and just for you.';
+  return messageInput.value.trim().replace(/\s+/g, ' ') || t('Made slowly, with care, and just for you.');
 }
 
 function photoTimestamp() {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(getLanguage() === 'nl' ? 'nl-NL' : 'en-GB', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -549,13 +550,13 @@ async function sharePhoto() {
     const shareData = finishMode === 'ecard'
       ? {
           files: [file],
-          title: 'A private card from Heartfirst',
-          text: `From the heart ❤️. ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
+          title: t('A private card from Heartfirst'),
+          text: t('From the heart ❤️. {message} For {recipient}, from {sender}. Policy: {policy}', { message: currentMessage(), recipient: currentRecipient(), sender: currentSender(), policy: POLICY_URL }),
         }
       : {
           files: [file],
-          title: 'A private photo from Heartfirst',
-          text: `Made with care. Policy: ${POLICY_URL}`,
+          title: t('A private photo from Heartfirst'),
+          text: t('Made with care. Policy: {policy}', { policy: POLICY_URL }),
         };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -588,11 +589,11 @@ continueToCameraButton.addEventListener('click', () => {
 });
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
 recipientInput.addEventListener('input', () => {
-  ecardRecipientPreview.textContent = `For: ${currentRecipient()}`;
+  ecardRecipientPreview.textContent = t('For: {name}', { name: currentRecipient() });
   envelopeRecipient.textContent = currentRecipient();
 });
 senderInput.addEventListener('input', () => {
-  ecardSenderPreview.textContent = `From: ${currentSender()}`;
+  ecardSenderPreview.textContent = t('From: {name}', { name: currentSender() });
 });
 messageInput.addEventListener('input', () => {
   ecardMessagePreview.textContent = currentMessage();
@@ -608,7 +609,8 @@ privacyButtons.forEach(button => button.addEventListener('click', () => {
   privacyElements.push(element);
   activePrivacyIndex = privacyElements.length - 1;
   updatePrivacyPreview();
-  setCameraStatus(`${element.type === 'emoji' ? 'Emoji' : element.type === 'blur' ? 'Blur' : 'Pixel layer'} added. Drag it on the photo; tap a layer to select it.`);
+  const layerType = element.type === 'emoji' ? t('Emoji') : element.type === 'blur' ? t('Blur') : t('Pixel layer');
+  setCameraStatus(t('{type} added. Drag it on the photo; tap a layer to select it.', { type: layerType }));
 }));
 
 function constrainPrivacyElement(element) {
@@ -641,7 +643,7 @@ maxCoverButton.addEventListener('click', () => {
   activeElement.y = .5;
   constrainPrivacyElement(activeElement);
   updatePrivacyPreview();
-  setCameraStatus(`Full ${activeElement.type} coverage applied. The complete photo is covered.`);
+  setCameraStatus(t('Full {type} coverage applied. The complete photo is covered.', { type: t(activeElement.type === 'blur' ? 'Blur' : 'Pixel') }));
 });
 capturedImage.addEventListener('pointerdown', event => {
   if (emojiEditor.hidden || !privacyElements.length) return;
@@ -717,8 +719,7 @@ unlockShareButton.addEventListener('click', () => {
   document.body.classList.remove('camera-active');
   setFlowStep(3);
   pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const firstUnchecked = reflectionChecks.find(input => !input.checked);
-  window.setTimeout(() => (firstUnchecked || pauseButton).focus({ preventScroll: true }), 450);
+  window.setTimeout(() => pauseButton.focus({ preventScroll: true }), 450);
 });
 sharePhotoButton.addEventListener('click', sharePhoto);
 finalPrivacyChecks.forEach(input => input.addEventListener('change', updateShareAvailability));
@@ -731,7 +732,7 @@ downloadPhotoButton.addEventListener('click', () => {
   setCameraStatus('Downloaded to your device.');
 });
 copyConsentButton.addEventListener('click', async () => {
-  const consentQuestion = 'Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure. You can say no or change your mind. Please don’t forward it.';
+  const consentQuestion = t('Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure. You can say no or change your mind. Please don’t forward it.');
   try {
     await navigator.clipboard.writeText(consentQuestion);
     consentCopyStatus.textContent = 'Consent question copied.';
@@ -761,6 +762,15 @@ window.addEventListener('appinstalled', () => {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
+
+onLanguageChange(() => {
+  ecardRecipientPreview.textContent = t('For: {name}', { name: currentRecipient() });
+  ecardSenderPreview.textContent = t('From: {name}', { name: currentSender() });
+  ecardMessagePreview.textContent = currentMessage();
+  envelopeRecipient.textContent = currentRecipient();
+  updateReflectionConsent();
+  updateShareAvailability();
+});
 
 setFlowStep(1);
 updateShareAvailability();
