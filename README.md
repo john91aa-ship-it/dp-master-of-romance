@@ -4,7 +4,7 @@ Heartfirst: The Intimate Photo Guide is a dependency free, static guide for adul
 
 The guided flow includes a local photo intention assistant, clear setup steps for each room, test photo guidance, a deliberate consent decision with six questions, including sender risk and blackmail awareness, a written reflection and a timed pause, privacy layers, a private photo export and an optional card reveal before sharing.
 
-The safety flow explains that no shared image can be made blackmail proof and links to official Offlimits sextortion guidance.
+The safety flow explains that no shared image can be made blackmail proof and links to official Offlimits sextortion guidance. A separate aftercare page gives a practical sequence for threats, nonconsensual sharing, account compromise, evidence preservation, removal requests and human support.
 
 The complete interface is available in English and Dutch. A single language button switches the site immediately and remembers the choice on the device.
 
@@ -15,6 +15,7 @@ dist/
 ├── index.html              App shell and accessible workflow
 ├── partners.html           Partnership, pilot and licensing overview
 ├── fair-use.html           Fair-use and responsible-use policy
+├── help-now.html            Aftercare, evidence and removal guidance
 ├── styles.css              Responsive visual system
 ├── app.js                  Workflow, native photo picker and editor controller
 ├── js/

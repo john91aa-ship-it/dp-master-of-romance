@@ -1,10 +1,10 @@
-import { t, getLanguage, onLanguageChange } from './js/i18n.js?v=34';
+import { t, getLanguage, onLanguageChange } from './js/i18n.js?v=35';
 import {
   initLightPlan,
   roomSelect,
-} from './js/light-plan.js?v=34';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=34';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=34';
+} from './js/light-plan.js?v=35';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=35';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=35';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
