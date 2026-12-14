@@ -34,6 +34,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
 .topbar-link { color: var(--warm); font-size: .78rem; font-weight: 850; text-decoration: none; white-space: nowrap; }
 .topbar-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.language-toggle { min-width: 46px; min-height: 38px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #fff7f2; background: rgba(255,255,255,.06); font-size: .72rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; }
+.language-toggle:hover, .language-toggle:focus-visible { border-color: var(--warm); background: rgba(244,214,162,.12); outline: none; }
 .top-camera-button { border: 1px solid var(--warm); border-radius: 999px; padding: 10px 15px; color: #28151f; background: var(--warm); font-size: .76rem; font-weight: 900; cursor: pointer; }
 
 main { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
