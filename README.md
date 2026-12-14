@@ -1,8 +1,8 @@
-# The Ethical Dick Pic Guide
+# Heartfirst — The Intimate Photo Guide
 
-The Ethical Dick Pic Guide is a Heartfirst project: a dependency-free, static guide for consenting adults to plan, light, protect and optionally turn a wanted intimate photo into an e-card. Photos are processed locally in the browser and are never uploaded by the app.
+Heartfirst — The Intimate Photo Guide is a dependency-free, static guide for adults to plan, light, protect and optionally turn a wanted intimate photo into an e-card with specific, ongoing consent. Photos are processed locally in the browser and are never uploaded by the app.
 
-The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, test-photo guidance, a consent pause, privacy layers, a private photo export and an optional e-card reveal before sharing.
+The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, test-photo guidance, a consent-and-boundaries pause, privacy layers, a private photo export and an optional e-card reveal before sharing.
 
 ## Architecture
 
