@@ -1,14 +1,14 @@
-const CACHE = 'heartfirst-intimate-photo-guide-v29';
+const CACHE = 'heartfirst-intimate-photo-guide-v30';
 const ASSETS = [
   './',
   './index.html',
   './partners.html',
   './fair-use.html',
-  './styles.css?v=29',
-  './app.js?v=29',
-  './js/light-plan.js?v=29',
-  './js/privacy-tools.js?v=29',
-  './js/card-renderer.js?v=29',
+  './styles.css?v=30',
+  './app.js?v=30',
+  './js/light-plan.js?v=30',
+  './js/privacy-tools.js?v=30',
+  './js/card-renderer.js?v=30',
   './manifest.webmanifest',
   './icon.svg',
 ];
