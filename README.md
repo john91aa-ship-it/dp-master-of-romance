@@ -2,7 +2,9 @@
 
 Heartfirst: The Intimate Photo Guide is a dependency free, static guide for adults to plan, light, protect and optionally turn a wanted intimate photo into a card with specific, ongoing consent. Photos are processed locally in the browser and are never uploaded by the app.
 
-The guided flow includes a local photo intention assistant, clear setup steps for each room, test photo guidance, a deliberate consent decision with five questions, a written reflection and a timed pause, privacy layers, a private photo export and an optional card reveal before sharing.
+The guided flow includes a local photo intention assistant, clear setup steps for each room, test photo guidance, a deliberate consent decision with six questions, including sender risk and blackmail awareness, a written reflection and a timed pause, privacy layers, a private photo export and an optional card reveal before sharing.
+
+The safety flow explains that no shared image can be made blackmail proof and links to official Offlimits sextortion guidance.
 
 The complete interface is available in English and Dutch. A single language button switches the site immediately and remembers the choice on the device.
 
