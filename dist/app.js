@@ -7,9 +7,9 @@ import {
   rooms,
   state,
   warmthRange,
-} from './js/light-plan.js';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js';
+} from './js/light-plan.js?v=23';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=23';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=23';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
