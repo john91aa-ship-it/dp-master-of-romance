@@ -9,6 +9,7 @@ The guided flow includes an on-device photo-intention assistant, plain-language 
 ```text
 dist/
 ├── index.html              App shell and accessible workflow
+├── partners.html           Partnership, pilot and licensing overview
 ├── fair-use.html           Fair-use and responsible-use policy
 ├── styles.css              Responsive visual system
 ├── app.js                  Workflow, native photo picker and editor controller

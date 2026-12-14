@@ -1,9 +1,10 @@
-const CACHE = 'ethical-dick-pic-guide-v25';
+const CACHE = 'ethical-dick-pic-guide-v28';
 const ASSETS = [
   './',
   './index.html',
+  './partners.html',
   './fair-use.html',
-  './styles.css?v=25',
+  './styles.css?v=28',
   './app.js?v=25',
   './js/light-plan.js?v=25',
   './js/privacy-tools.js?v=25',
