@@ -399,7 +399,7 @@ function updateCameraGuide() {
   cameraTemperature.textContent = `${warmth}K`;
   cameraDirection.textContent = positions[state.position].text.replace(/^./, letter => letter.toUpperCase());
   cameraRecipeTitle.textContent = rooms[state.room].title;
-  cameraRecipeBody.textContent = `${rooms[state.room].body} Place the key light ${positions[state.position].text}.`;
+  cameraRecipeBody.textContent = `${rooms[state.room].body} Put the light ${positions[state.position].text}.`;
   cameraVideo.style.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
 }
 
@@ -438,9 +438,9 @@ function updateExposureMeter() {
   const average = total / pixelCount;
   const highlightRatio = clippedHighlights / pixelCount;
   if (average < 62) {
-    showExposureState('too-dark', 'TOO DARK', 'Move the key light closer or make it larger.');
+    showExposureState('too-dark', 'TOO DARK', 'Move the light closer to the subject.');
   } else if (average > 196 || highlightRatio > .16) {
-    showExposureState('too-bright', 'TOO BRIGHT', 'Step out of direct light or lower exposure.');
+    showExposureState('too-bright', 'TOO BRIGHT', 'Step away from the light until detail returns.');
   } else {
     showExposureState('balanced', 'LIGHT BALANCED', 'Good detail in the centre of the frame.');
   }
@@ -524,7 +524,7 @@ async function openCamera() {
     captureSource = null;
     updateCameraGuide();
     startExposureMeter();
-    setCameraStatus('Live and local. Use the glowing marker to place your key light.');
+    setCameraStatus('Live and local. The glowing marker shows where to put the light.');
   } catch (error) {
     stopCamera();
     setCameraStatus(error.name === 'NotAllowedError'

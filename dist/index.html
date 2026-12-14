@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
   <header class="topbar">
@@ -112,54 +112,62 @@
             <div class="backdrop" aria-hidden="true"></div>
             <div class="subject" aria-hidden="true"><div class="subject-head"></div><div class="subject-body"></div></div>
             <div class="phone-frame" aria-hidden="true"><span></span></div>
-            <div class="scene-caption"><span class="readiness-badge" id="readinessBadge">READY</span><span><strong>PLAN CHECK</strong><small id="scoreText">Soft key light, highlights protected</small></span></div>
-          </div>
-
-          <div class="position-control" aria-label="Position of the light source">
-            <div><span class="section-label">WHERE IS YOUR LIGHT?</span><p>Choose its direction relative to the camera.</p></div>
-            <div class="position-buttons" role="radiogroup" aria-label="Light direction">
-              <button type="button" data-position="left" aria-pressed="true">Left 45°</button>
-              <button type="button" data-position="front" aria-pressed="false">Front</button>
-              <button type="button" data-position="right" aria-pressed="false">Right 45°</button>
-              <button type="button" data-position="back" aria-pressed="false">Backlight</button>
-            </div>
+            <div class="scene-caption"><span class="readiness-badge" id="readinessBadge">READY</span><span><strong>ASSISTANT CHECK</strong><small id="scoreText">The starting setup is ready</small></span></div>
           </div>
         </div>
       </div>
 
       <aside class="control-panel">
         <div class="panel-head">
-          <div><span class="step">YOUR LIGHT RECIPE</span><h2>Set the mood</h2></div>
+          <div><span class="step">YOUR SIMPLE SETUP</span><h2>Do this now</h2></div>
           <span id="presetBadge" class="preset-badge">SOFT</span>
         </div>
-        <p class="panel-note">Every adjustment updates both the plan and the camera overlay.</p>
+        <p class="panel-note">No lighting knowledge needed. Pick what you have; the assistant translates it into plain steps.</p>
 
         <div class="control-block">
-          <span class="section-label">MOOD</span>
-          <div class="preset-grid" role="radiogroup" aria-label="Lighting mood">
-            <button class="preset active" type="button" data-preset="soft" aria-pressed="true"><span class="preset-icon soft-icon"></span><b>Tender</b><small>Soft glow</small></button>
-            <button class="preset" type="button" data-preset="dramatic" aria-pressed="false"><span class="preset-icon dramatic-icon"></span><b>Film</b><small>Contrast</small></button>
-            <button class="preset" type="button" data-preset="warm" aria-pressed="false"><span class="preset-icon warm-icon"></span><b>Candle</b><small>Intimate</small></button>
-            <button class="preset" type="button" data-preset="clean" aria-pressed="false"><span class="preset-icon clean-icon"></span><b>Dawn</b><small>Honest</small></button>
-          </div>
+          <label class="section-label" for="roomSelect">WHAT LIGHT DO YOU HAVE?</label>
+          <div class="select-wrap"><select id="roomSelect"><option value="window">A window nearby</option><option value="lamp">One bedroom lamp</option><option value="bathroom">A bathroom mirror light</option><option value="night">A dark room + second phone</option></select></div>
         </div>
 
-        <div class="control-block">
-          <label class="section-label" for="roomSelect">ROOM & LIGHT SOURCE</label>
-          <div class="select-wrap"><select id="roomSelect"><option value="window">Daytime · window light</option><option value="lamp">Bedroom · one lamp</option><option value="bathroom">Bathroom · mirror light</option><option value="night">Evening · phone or LED</option></select></div>
+        <div class="simple-plan-heading">
+          <span>FOLLOW THESE IN ORDER</span>
+          <small id="simplePlanNote">Start with the window. You can check the real light in the camera.</small>
         </div>
-
-        <div class="sliders">
-          <label class="slider-row" for="brightnessRange"><span><b>Exposure target</b><output id="brightnessValue">+0.3</output></span><input id="brightnessRange" type="range" min="-20" max="20" value="3"></label>
-          <label class="slider-row" for="warmthRange"><span><b>Light color</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
-          <label class="slider-row" for="softnessRange"><span><b>Diffusion</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
-        </div>
-
-        <p class="target-note">These controls describe the target look. The camera checks the real brightness locally.</p>
         <div id="setupChecklist" class="setup-checklist" aria-live="polite"></div>
 
-        <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">01</span><div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div></div>
-        <button id="copyButton" class="copy-button" type="button">Copy my light plan</button>
+        <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">✓</span><div><strong>That is enough to start.</strong><p>The camera will tell you if the real image is too dark or too bright.</p></div></div>
+
+        <details class="advanced-controls">
+          <summary><span>Fine-tune the look</span><small>Optional — the assistant already chose a safe starting point.</small></summary>
+          <div class="control-block advanced-moods">
+            <span class="section-label">COLOR STYLE</span>
+            <div class="preset-grid" role="radiogroup" aria-label="Lighting mood">
+              <button class="preset active" type="button" data-preset="soft" aria-pressed="true"><span class="preset-icon soft-icon"></span><b>Tender</b><small>Soft glow</small></button>
+              <button class="preset" type="button" data-preset="dramatic" aria-pressed="false"><span class="preset-icon dramatic-icon"></span><b>Film</b><small>Contrast</small></button>
+              <button class="preset" type="button" data-preset="warm" aria-pressed="false"><span class="preset-icon warm-icon"></span><b>Candle</b><small>Intimate</small></button>
+              <button class="preset" type="button" data-preset="clean" aria-pressed="false"><span class="preset-icon clean-icon"></span><b>Dawn</b><small>Honest</small></button>
+            </div>
+          </div>
+
+          <div class="position-control" aria-label="Position of the light source">
+            <div><span class="section-label">LIGHT DIRECTION</span><p>Only change this if your lamp cannot move.</p></div>
+            <div class="position-buttons" role="radiogroup" aria-label="Light direction">
+              <button type="button" data-position="left" aria-pressed="true">Left side</button>
+              <button type="button" data-position="front" aria-pressed="false">In front</button>
+              <button type="button" data-position="right" aria-pressed="false">Right side</button>
+              <button type="button" data-position="back" aria-pressed="false">Behind</button>
+            </div>
+          </div>
+
+          <div class="sliders">
+            <label class="slider-row" for="brightnessRange"><span><b>Brighter or darker</b><output id="brightnessValue">+0.3</output></span><input id="brightnessRange" type="range" min="-20" max="20" value="3"></label>
+            <label class="slider-row" for="warmthRange"><span><b>Warmer or cooler</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
+            <label class="slider-row" for="softnessRange"><span><b>Softer or sharper shadows</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
+          </div>
+          <p class="target-note">These only change the target look. The camera checks the real brightness on your device.</p>
+        </details>
+
+        <button id="copyButton" class="copy-button" type="button">Copy these simple steps</button>
         <button id="continueToPauseButton" class="flow-next-button" type="button">Continue to step 3 · Reflect</button>
         <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
       </aside>
@@ -231,11 +239,11 @@
 
           <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
             <div class="camera-grid"></div>
-            <div id="lightGuide" class="light-guide"><span></span><b>PLACE KEY LIGHT HERE</b></div>
+            <div id="lightGuide" class="light-guide"><span></span><b>PUT YOUR LIGHT HERE</b></div>
             <div class="camera-plan-chip">
               <span id="cameraMood">Soft & tender</span>
               <span id="cameraTemperature">4200K</span>
-              <span id="cameraDirection">Left 45°</span>
+              <span id="cameraDirection">Left side</span>
               <span id="cameraRecipientPreview">For: Someone special</span>
             </div>
             <div id="exposureMeter" class="exposure-meter checking">
@@ -243,9 +251,9 @@
               <div><b id="exposureLabel">Checking light…</b><small id="exposureHint">Keep the subject inside the center grid.</small></div>
             </div>
             <div class="camera-recipe-overlay">
-              <span>CURRENT LIGHT PLAN</span>
-              <strong id="cameraRecipeTitle">Stand one meter from the window.</strong>
-              <p id="cameraRecipeBody">Turn 45° toward the light and place the key light to the left.</p>
+              <span>YOUR SIMPLE SETUP</span>
+              <strong id="cameraRecipeTitle">Window setup selected.</strong>
+              <p id="cameraRecipeBody">Stand one arm’s length from the window and turn halfway toward it.</p>
             </div>
           </div>
 
@@ -315,6 +323,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=21"></script>
+  <script type="module" src="app.js?v=22"></script>
 </body>
 </html>

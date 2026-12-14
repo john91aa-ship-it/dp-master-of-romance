@@ -19,6 +19,7 @@ const copyStatus = document.querySelector('#copyStatus');
 const assistantTitle = document.querySelector('#assistantTitle');
 const assistantBody = document.querySelector('#assistantBody');
 const assistantPrivacy = document.querySelector('#assistantPrivacy');
+const simplePlanNote = document.querySelector('#simplePlanNote');
 
 export const presets = {
   soft: { label: 'Soft & tender', badge: 'TENDER', brightness: 3, warmth: 4200, softness: 82, position: 'left' },
@@ -29,32 +30,36 @@ export const presets = {
 
 export const rooms = {
   window: {
-    title: 'Stand one meter from the window.',
-    body: 'Turn 45° toward the light and keep the camera just outside the direct beam.',
+    title: 'Window setup selected.',
+    body: 'Stand one arm’s length from the window and turn halfway toward it. Stay out of direct sunlight.',
     tip: ['Make the light larger', 'Hang a thin white curtain in front of the window. It softens shadows without extra equipment.'],
+    note: 'You only need the window and your phone.',
   },
   lamp: {
-    title: 'Let the lamp work through a pale wall.',
-    body: 'Do not point it straight at yourself. Bounce it off a white wall or ceiling edge for a gentler result.',
+    title: 'One-lamp setup selected.',
+    body: 'Point the lamp at a pale wall beside you. Use the glow on the wall instead of the bare bulb.',
     tip: ['Bounce, do not blast', 'A bare lamp creates hard shadows. Point it at a pale wall beside you instead.'],
+    note: 'You only need one lamp, a pale wall and your phone.',
   },
   bathroom: {
-    title: 'Turn the ceiling light off.',
-    body: 'Use only the mirror light and take half a step sideways. This avoids dark eyes and flat skin tones.',
+    title: 'Mirror-light setup selected.',
+    body: 'Switch off the ceiling light. Stand a small step to one side of the mirror light.',
     tip: ['Lose the overhead light', 'Ceiling light creates hard shadows. Mirror light from the side is usually kinder.'],
+    note: 'Use the mirror light only and check every reflection.',
   },
   night: {
-    title: 'Use a second phone as a soft light.',
-    body: 'Open a white screen at roughly 60% brightness and hold it at arm’s length beside the camera.',
+    title: 'Second-phone setup selected.',
+    body: 'Open a plain white screen on the second phone and hold it one arm’s length to the side.',
     tip: ['Bring the screen closer', 'A nearby white screen creates softer light. Turn night mode off for a more neutral color.'],
+    note: 'Use one white phone screen and switch coloured lights off.',
   },
 };
 
 export const positions = {
-  left: { x: '15%', text: 'to the left at 45°' },
+  left: { x: '15%', text: 'on the left side, slightly toward the subject' },
   front: { x: '50%', text: 'just behind the camera' },
-  right: { x: '85%', text: 'to the right at 45°' },
-  back: { x: '68%', text: 'behind you as a rim light' },
+  right: { x: '85%', text: 'on the right side, slightly toward the subject' },
+  back: { x: '68%', text: 'behind the subject' },
 };
 
 const photoIntents = {
@@ -75,9 +80,9 @@ const photoIntents = {
   mysterious: {
     preset: 'dramatic',
     title: 'A film-like shape in shadow',
-    body: 'Turn away from the key light so it traces shape while the camera-facing side stays subtle.',
+    body: 'Turn away from the light so it traces the shape while the camera-facing side stays subtle.',
     privacy: 'Check mirrors, tattoos, windows and reflections before shooting.',
-    shot: 'Turn the subject about 45° away from the light and expose for the lit edge.',
+    shot: 'Turn the subject halfway away from the light and keep the bright edge visible.',
   },
   natural: {
     preset: 'clean',
@@ -90,28 +95,24 @@ const photoIntents = {
 
 const setupByRoom = {
   window: [
-    ['KEY', 'Use one large window about 45° to the left or right of the camera.'],
-    ['DISTANCE', 'Start 0.8–1.2 metres from the window and stay out of direct sun.'],
-    ['DIFFUSE', 'Close a sheer curtain if the edge of the shadow looks sharp.'],
-    ['FILL', 'Place a white towel or pale wall opposite the window; switch other lamps off.'],
+    ['Put the light here', 'Use one window on your left or right. Do not stand in a direct beam of sun.'],
+    ['Stand here', 'Stand about one arm’s length from the window and turn halfway toward it.'],
+    ['Put the phone here', 'Keep the phone at the same height as the subject, just beside the window light.'],
   ],
   lamp: [
-    ['KEY', 'Aim one lamp at a pale wall 45° beside the camera—never straight at the subject.'],
-    ['DISTANCE', 'Keep the subject roughly 1 metre from the bounced light.'],
-    ['DIFFUSE', 'Make the reflected patch of light large; keep cloth away from hot bulbs.'],
-    ['FILL', 'Switch off the ceiling light and avoid mixing orange and blue light sources.'],
+    ['Point the lamp at the wall', 'Choose a pale wall on your left or right. Never aim the bare lamp straight at the subject.'],
+    ['Stand here', 'Switch the ceiling light off. Stand one large step from the bright patch on the wall.'],
+    ['Put the phone here', 'Keep the phone at the same height as the subject, just beside the wall glow.'],
   ],
   bathroom: [
-    ['KEY', 'Switch off the ceiling light and use the mirror light from one side.'],
-    ['DISTANCE', 'Take half a step sideways and 0.7–1 metre back from the mirror light.'],
-    ['DIFFUSE', 'If the light is harsh, bounce it with a white towel outside the frame.'],
-    ['CHECK', 'Check the mirror, taps and tiles for identifying reflections.'],
+    ['Use one light', 'Switch the ceiling light off. Keep only the mirror light on.'],
+    ['Stand here', 'Take one small step sideways so the mirror light comes from one side, not straight above.'],
+    ['Check before shooting', 'Look at the mirror, taps and tiles. Move anything personal or reflective out of view.'],
   ],
   night: [
-    ['KEY', 'Use a second phone with a plain white screen, about 45° beside the camera.'],
-    ['DISTANCE', 'Hold it at arm’s length; move it closer for softer light.'],
-    ['LEVEL', 'Start near 60% screen brightness and adjust with the live exposure check.'],
-    ['FILL', 'Switch other coloured lights off so skin tones do not mix.'],
+    ['Make a simple light', 'Open a plain white screen on a second phone. Switch other coloured lights off.'],
+    ['Hold it here', 'Hold the white screen one arm’s length to the left or right of the subject.'],
+    ['Put the camera here', 'Keep the camera at subject height. Move the white screen closer if the camera says “Too dark”.'],
   ],
 };
 
@@ -141,22 +142,22 @@ function updateReadiness() {
   const brightness = Number(brightnessRange.value);
   const softness = Number(softnessRange.value);
   let label = 'READY';
-  let message = 'Soft key light, highlights protected';
+  let message = 'The starting setup is ready';
   if (state.position === 'back') {
-    label = 'ADD FILL';
-    message = 'Place a white towel on the camera side';
+    label = 'ADD WHITE';
+    message = 'Put a white towel on the camera side';
   } else if (state.position === 'front') {
-    label = 'ANGLE IT';
-    message = 'Move the key light about 45° to one side';
+    label = 'MOVE LIGHT';
+    message = 'Move the light to the left or right side';
   } else if (softness < 50) {
     label = 'SOFTEN';
-    message = 'Diffuse or bounce the key light first';
+    message = 'Point the lamp at a pale wall first';
   } else if (brightness > 9) {
-    label = 'LOWER';
-    message = 'Reduce exposure to keep bright detail';
+    label = 'LESS BRIGHT';
+    message = 'Move out of direct light';
   } else if (brightness < -8) {
-    label = 'CLOSER';
-    message = 'Bring the key light closer to the subject';
+    label = 'MOVE CLOSER';
+    message = 'Bring the light closer to the subject';
   }
   readinessBadge.textContent = label;
   readinessBadge.classList.toggle('tune', label !== 'READY');
@@ -172,21 +173,21 @@ function updateAssistant() {
 
 function checklistItems() {
   return [
-    ['SHOT', photoIntents[state.intent].shot],
+    ['Frame the photo', photoIntents[state.intent].shot],
     ...setupByRoom[state.room],
-    ['CAMERA', 'Wipe the lens, keep it level, then lock focus and lower exposure if bright detail disappears.'],
   ];
 }
 
 function buildSetupChecklist() {
   const fragment = document.createDocumentFragment();
+  const icons = ['♡', '☀', '↔', '▣'];
   checklistItems().forEach(([label, text], index) => {
     const article = document.createElement('article');
     const number = document.createElement('span');
     const copy = document.createElement('div');
     const heading = document.createElement('b');
     const detail = document.createElement('small');
-    number.textContent = String(index + 1).padStart(2, '0');
+    number.textContent = icons[index] || '•';
     heading.textContent = label;
     detail.textContent = text;
     copy.append(heading, detail);
@@ -221,9 +222,9 @@ function updateRecipe() {
   const title = document.createElement('strong');
   const body = document.createElement('p');
   number.className = 'recipe-number';
-  number.textContent = '01';
-  title.textContent = room.title;
-  body.textContent = `${room.body} Place the key light ${positions[state.position].text}.`;
+  number.textContent = '✓';
+  title.textContent = 'That is enough to start.';
+  body.textContent = `${room.title} The camera will tell you if the real image is too dark or too bright.`;
   wrapper.append(title, body);
   recipe.replaceChildren(number, wrapper);
 }
@@ -242,6 +243,7 @@ function updateVisuals() {
   brightnessValue.value = `${brightness >= 0 ? '+' : ''}${(brightness / 10).toFixed(1)}`;
   warmthValue.value = `${warmth}K`;
   softnessValue.value = `${softness}%`;
+  simplePlanNote.textContent = rooms[state.room].note;
   updateReadiness();
   updateAssistant();
   buildSetupChecklist();
@@ -260,7 +262,7 @@ function selectPosition(position) {
 
 function copyLightPlan() {
   const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${label}: ${text}`).join('\n');
-  const plan = `Heartfirst — my private photo plan\nIdea: ${photoIntents[state.intent].title}\nMood: ${presets[state.preset].label}\nRoom: ${roomSelect.options[roomSelect.selectedIndex].text}\nLight: ${positions[state.position].text}\nExposure target: ${brightnessValue.value}\nLight color: ${warmthValue.value}\nDiffusion: ${softnessValue.value}\n\n${steps}\n\nOnly send when it has been clearly invited.`;
+  const plan = `Heartfirst — my simple photo plan\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nThe camera will check the real brightness locally. Only send when it has been clearly invited.`;
   navigator.clipboard.writeText(plan)
     .then(() => { copyStatus.textContent = 'Your light plan is copied.'; })
     .catch(() => { copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.'; });

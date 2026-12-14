@@ -2,7 +2,7 @@
 
 Heartfirst is a dependency-free, static web app for creating private romantic photo cards. Photos are processed locally in the browser and are never uploaded by the app.
 
-The guided flow includes an on-device photo-intention assistant, a practical room-by-room light setup, a local live exposure check, consent pause, privacy layers and an e-card reveal before download or sharing.
+The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, an optional fine-tuning panel, a local live light check, consent pause, privacy layers and an e-card reveal before download or sharing.
 
 ## Architecture
 
