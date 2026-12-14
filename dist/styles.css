@@ -371,12 +371,25 @@ input[type="range"] { width: 100%; margin-top: 11px; accent-color: var(--lime); 
 .pause-copy h2 { font: 400 clamp(2.8rem, 6vw, 5.2rem)/.95 Georgia, serif; letter-spacing: -.05em; margin: 12px 0 20px; color: var(--warm); }
 .pause-copy > p:not(.kicker):not(.pause-status) { color: #cbbac5; line-height: 1.7; max-width: 690px; }
 .pause-prompt { margin: 26px 0 15px; color: white; font: italic 400 clamp(1.25rem, 3vw, 1.8rem)/1.35 Georgia, serif; }
-.reflection-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 24px 0; }
-.reflection-checks label { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(255,255,255,.13); border-radius: 11px; background: rgba(255,255,255,.035); cursor: pointer; }
-.reflection-checks input { width: 19px; height: 19px; accent-color: var(--orange); }
-.reflection-checks b, .reflection-checks small { display: block; }
-.reflection-checks b { font-size: .77rem; }
-.reflection-checks small { color: var(--muted); margin-top: 3px; font-size: .65rem; }
+.consent-decisions { display: grid; gap: 12px; margin: 28px 0 20px; }
+.consent-decision { margin: 0; padding: 17px; border: 1px solid rgba(255,255,255,.13); border-radius: 15px; background: rgba(255,255,255,.035); }
+.consent-decision legend { display: flex; gap: 10px; align-items: center; padding: 0 6px; color: white; font-weight: 780; line-height: 1.35; }
+.consent-decision legend span { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; color: #28151f; background: var(--warm); font: 800 .72rem/1 system-ui, sans-serif; }
+.decision-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 13px; }
+.decision-options label { position: relative; cursor: pointer; }
+.decision-options input { position: absolute; opacity: 0; pointer-events: none; }
+.decision-options span { display: grid; min-height: 48px; place-items: center; padding: 10px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 11px; color: #d7cad1; background: rgba(0,0,0,.14); text-align: center; font-size: .78rem; font-weight: 750; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.decision-options input:focus-visible + span { outline: 2px solid var(--warm); outline-offset: 3px; }
+.decision-options input:checked + span { border-color: var(--warm); color: #29161f; background: var(--warm); }
+.consent-reflection { display: grid; gap: 8px; margin: 20px 0 14px; padding: 18px; border: 1px solid rgba(244,214,162,.24); border-radius: 15px; background: rgba(244,214,162,.055); }
+.consent-reflection > span { color: var(--orange); font-size: .64rem; font-weight: 900; letter-spacing: .12em; }
+.consent-reflection strong { color: white; font-size: 1rem; }
+.consent-reflection textarea { width: 100%; min-height: 92px; resize: vertical; padding: 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; color: white; background: rgba(0,0,0,.24); font: inherit; }
+.consent-reflection textarea:focus { outline: 2px solid var(--warm); outline-offset: 2px; }
+.consent-reflection small, .consent-decision-status { color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.consent-decision-status { min-height: 1.5em; margin: 8px 0 0; }
+.consent-decision-status[data-state="caution"] { color: #ffb6c6; }
+.consent-decision-status[data-state="ready"] { color: var(--lime); }
 .pause-button { border: 1px solid var(--warm); border-radius: 999px; padding: 13px 18px; color: #29161f; background: var(--warm); font-weight: 850; cursor: pointer; }
 .pause-button:disabled { opacity: .7; cursor: default; }
 .pause-progress { height: 4px; max-width: 520px; margin-top: 20px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.1); }
@@ -510,7 +523,7 @@ footer i { font-style: normal; }
   .camera-onboarding .camera-consent { width: 100%; }
   .camera-intro { grid-template-columns: 1fr; gap: 18px; }
   .camera-intro .kicker { grid-column: auto; margin-bottom: 0; }
-  .reflection-checks { grid-template-columns: 1fr; }
+  .decision-options { grid-template-columns: 1fr; }
   .pre-share-check { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .pre-share-check > div { grid-column: 1 / -1; }
   .pre-share-check > p { grid-column: 1 / -1; }
