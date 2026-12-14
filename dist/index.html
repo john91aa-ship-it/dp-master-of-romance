@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <header class="topbar">
@@ -225,6 +225,13 @@
               <label><input type="radio" name="consentChange" value="ready" data-consent-answer><span>Yes, immediately</span></label>
             </div>
           </fieldset>
+          <fieldset class="consent-decision" data-consent-group="risk">
+            <legend><span>06</span> Do you understand that consent cannot stop someone from copying or misusing a photo?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentRisk" value="pause" data-consent-answer><span>I need to reduce the risk</span></label>
+              <label><input type="radio" name="consentRisk" value="ready" data-consent-answer><span>Yes, I understand the risk</span></label>
+            </div>
+          </fieldset>
         </div>
         <label class="consent-reflection" for="consentReflection">
           <span>PUT THE DECISION IN YOUR OWN WORDS</span>
@@ -233,6 +240,21 @@
           <small>Your note stays on this device and is never placed on the photo.</small>
         </label>
         <p id="consentDecisionStatus" class="consent-decision-status" role="status" aria-live="polite">Choose the honest answer to each question.</p>
+        <aside class="sender-safety" aria-labelledby="senderSafetyTitle">
+          <span>PROTECT YOURSELF</span>
+          <h3 id="senderSafetyTitle">No intimate image can be made blackmail proof.</h3>
+          <p>Consent matters, but it cannot guarantee confidentiality. Before sharing, remove your face, tattoos, location, reflections and other identifying details. Never send because someone pressures you.</p>
+          <details>
+            <summary>If someone threatens or blackmails you</summary>
+            <ol>
+              <li>Do not pay and do not send more images.</li>
+              <li>Save screenshots, usernames, dates and links as evidence.</li>
+              <li>Block and report the account after saving the evidence.</li>
+              <li>Tell someone you trust. It is not your fault.</li>
+            </ol>
+            <a class="sender-safety-link" href="https://hulplijn.offlimits.nl/onderwerpen/sextortion?tab=informatie" target="_blank" rel="noopener noreferrer">Open anonymous Offlimits help</a>
+          </details>
+        </aside>
         <div id="pausePrompt" class="pause-prompt">“Is this specific photo welcome right now?”</div>
         <button id="pauseButton" class="pause-button" type="button" disabled>Complete the decision first</button>
         <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
@@ -302,7 +324,8 @@
             <label><input id="identityPrivacyCheck" type="checkbox"><span><b>Identity checked</b><small>No unwanted face, tattoos, mirrors, screens or address details.</small></span></label>
             <label><input id="recipientPrivacyCheck" type="checkbox"><span><b>Recipient and moment checked</b><small>The right person, private moment and right chat are selected.</small></span></label>
             <label><input id="invitationPrivacyCheck" type="checkbox"><span><b>Consent is still current</b><small>The agreed boundaries still stand; a change of mind is always okay.</small></span></label>
-            <p>Sharing unlocks only after all three checks. Downloading for your own review remains available.</p>
+            <label><input id="senderSafetyCheck" type="checkbox"><span><b>Sender risk checked</b><small>No photo is fully safe after sharing. Identifying details are covered and there is no pressure.</small></span></label>
+            <p>Sharing unlocks only after all four checks. Downloading for your own review remains available.</p>
           </section>
 
           <div id="emojiEditor" class="emoji-editor" hidden>
@@ -367,6 +390,6 @@
     <span class="footer-links"><a href="partners.html">For partners</a><i aria-hidden="true">·</i><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=32"></script>
+  <script type="module" src="app.js?v=33"></script>
 </body>
 </html>
