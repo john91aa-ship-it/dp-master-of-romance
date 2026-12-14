@@ -1,3 +1,5 @@
+import { t } from './i18n.js?v=31';
+
 export const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 const POLICY_DISPLAY = POLICY_URL.replace(/^https?:\/\//, '');
 
@@ -85,12 +87,12 @@ export function drawPhotoCard(context, width, height, card) {
   context.textBaseline = 'alphabetic';
   context.fillStyle = '#ffb1bd';
   context.font = `900 ${headerSize}px system-ui, sans-serif`;
-  context.fillText('HEARTFIRST  ·  INTIMATE PHOTO GUIDE', textLeft, headerY);
+  context.fillText(t('HEARTFIRST  ·  INTIMATE PHOTO GUIDE'), textLeft, headerY);
   context.fillStyle = '#ffe0bd';
   context.font = `700 ${titleSize}px Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif`;
   context.shadowColor = 'rgba(255, 187, 157, .2)';
   context.shadowBlur = Math.max(8, scale * .018);
-  context.fillText('From the heart ❤️', textLeft, titleY);
+  context.fillText(t('From the heart ❤️'), textLeft, titleY);
   context.shadowBlur = 0;
 
   context.fillStyle = '#fffaf5';
@@ -105,16 +107,16 @@ export function drawPhotoCard(context, width, height, card) {
 
   context.fillStyle = '#fffaf5';
   context.font = `800 ${metaSize}px system-ui, sans-serif`;
-  context.fillText(fitText(context, `For ${recipient}`, contentWidth * .46), textLeft, namesY);
+  context.fillText(fitText(context, t('For {recipient}', { recipient }), contentWidth * .46), textLeft, namesY);
   context.textAlign = 'right';
-  context.fillText(fitText(context, `From ${sender}`, contentWidth * .46), textRight, namesY);
+  context.fillText(fitText(context, t('From {sender}', { sender }), contentWidth * .46), textRight, namesY);
   context.fillStyle = '#d9cbd3';
   context.font = `500 ${metaSize}px system-ui, sans-serif`;
   context.textAlign = 'left';
   context.fillText(timestamp, textLeft, detailsY);
   context.fillStyle = '#f4d6a2';
   context.font = `600 ${policySize}px system-ui, sans-serif`;
-  context.fillText(fitText(context, `FAIR USE  ·  ${POLICY_DISPLAY}`, contentWidth), textLeft, policyY);
+  context.fillText(fitText(context, t('FAIR USE  ·  {policy}', { policy: POLICY_DISPLAY }), contentWidth), textLeft, policyY);
 
   const sealRadius = Math.max(22, Math.round(scale * .042));
   const sealX = textRight - sealRadius;
