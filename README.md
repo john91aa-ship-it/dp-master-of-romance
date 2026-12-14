@@ -1,32 +1,38 @@
-# DP Master of Romance
+# Heartfirst
 
-A romantic, privacy-first lighting guide for thoughtful adult intimate photos—built around consent, care and taking your time.
+Heartfirst is a dependency-free, static web app for creating private romantic photo cards. Photos are processed locally in the browser and are never uploaded by the app.
 
-## Open the app
+## Architecture
 
-**[Launch DP Master of Romance](https://john91aa-ship-it.github.io/dp-master-of-romance/)**
-
-The app runs directly in a modern browser. No Play Store or App Store is required.
-
-## Guided flow
-
-1. **Light** — choose the mood, room, direction, brightness, color and softness.
-2. **Reflect** — confirm the adult/consent checks and take a 15-second pause.
-3. **Photo** — use the reliable phone-camera button or the live camera with light-plan overlay.
-4. **Review and share** — retake, download or open the device share sheet.
-
-Photos remain on the device unless the user deliberately shares them. The app has no photo upload, account or tracking.
-
-## Download
-
-Use **Code → Download ZIP** on this repository, or clone it:
-
-```bash
-git clone https://github.com/john91aa-ship-it/dp-master-of-romance.git
+```text
+dist/
+├── index.html              App shell and accessible workflow
+├── fair-use.html           Fair-use and responsible-use policy
+├── styles.css              Responsive visual system
+├── app.js                  Workflow, camera and editor controller
+├── js/
+│   ├── light-plan.js       Lighting presets and preview state
+│   ├── privacy-tools.js    Blur, pixel and emoji canvas rendering
+│   └── card-renderer.js    Finished Heartfirst card renderer
+├── manifest.webmanifest    Installable web-app metadata
+├── sw.js                   Offline asset cache
+└── icon.svg                App icon
 ```
 
-## Copyright and responsible use
+The app intentionally has no build step, package manager, third-party runtime library, analytics or remote image service.
 
-© 2026 DP Master of Romance. All rights reserved.
+## Local use
 
-Personal, non-commercial use is permitted under the [Fair Use & Responsible Use Policy](https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html). The app is for consenting adults only. “Fair Use” is the name of the responsible-use policy and does not automatically grant a legal copyright exception.
+Serve the repository root with any static HTTP server and open `dist/index.html`. Camera access requires HTTPS or a trusted localhost origin.
+
+## Security and privacy
+
+- Photos remain in browser memory and are rendered with the Canvas API.
+- Sharing only starts after an explicit user action.
+- A Content Security Policy blocks remote scripts, network connections, plugins and form submissions.
+- User-provided names and messages are written with `textContent` or Canvas text APIs, never interpreted as HTML.
+- See [SECURITY.md](SECURITY.md) for the audit scope and reporting guidance.
+
+## Deployment
+
+GitHub Pages publishes the contents of `dist/` through the repository workflow.

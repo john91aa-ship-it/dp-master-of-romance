@@ -1,5 +1,16 @@
-const CACHE = 'heartfirst-v19';
-const ASSETS = ['./', './index.html', './fair-use.html', './styles.css?v=19', './app.js?v=19', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'heartfirst-v20';
+const ASSETS = [
+  './',
+  './index.html',
+  './fair-use.html',
+  './styles.css?v=20',
+  './app.js?v=20',
+  './js/light-plan.js',
+  './js/privacy-tools.js',
+  './js/card-renderer.js',
+  './manifest.webmanifest',
+  './icon.svg',
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

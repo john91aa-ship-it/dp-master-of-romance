@@ -1,157 +1,15 @@
-const scene = document.querySelector('#scene');
-const sceneLabel = document.querySelector('#sceneLabel');
-const presetBadge = document.querySelector('#presetBadge');
-const roomSelect = document.querySelector('#roomSelect');
-const brightnessRange = document.querySelector('#brightnessRange');
-const warmthRange = document.querySelector('#warmthRange');
-const softnessRange = document.querySelector('#softnessRange');
-const brightnessValue = document.querySelector('#brightnessValue');
-const warmthValue = document.querySelector('#warmthValue');
-const softnessValue = document.querySelector('#softnessValue');
-const recipe = document.querySelector('#recipe');
-const scoreValue = document.querySelector('#scoreValue');
-const scoreText = document.querySelector('#scoreText');
-const tipsGrid = document.querySelector('#tipsGrid');
-const copyButton = document.querySelector('#copyButton');
-const copyStatus = document.querySelector('#copyStatus');
-
-const presets = {
-  soft: { label: 'Soft & tender', badge: 'TENDER', brightness: 3, warmth: 4200, softness: 82, position: 'left' },
-  dramatic: { label: 'Film-like contrast', badge: 'FILM', brightness: -4, warmth: 3800, softness: 38, position: 'right' },
-  warm: { label: 'Candlelit & close', badge: 'CANDLE', brightness: -1, warmth: 3100, softness: 70, position: 'left' },
-  clean: { label: 'Clear morning light', badge: 'DAWN', brightness: 6, warmth: 5200, softness: 62, position: 'front' },
-};
-
-const rooms = {
-  window: {
-    title: 'Stand one meter from the window.',
-    body: 'Turn 45° toward the light and keep the camera just outside the direct beam.',
-    tip: ['Make the light larger', 'Hang a thin white curtain in front of the window. It softens shadows without extra equipment.'],
-  },
-  lamp: {
-    title: 'Let the lamp work through a pale wall.',
-    body: 'Do not point it straight at yourself. Bounce it off a white wall or ceiling edge for a gentler result.',
-    tip: ['Bounce, do not blast', 'A bare lamp creates hard shadows. Point it at a pale wall beside you instead.'],
-  },
-  bathroom: {
-    title: 'Turn the ceiling light off.',
-    body: 'Use only the mirror light and take half a step sideways. This avoids dark eyes and flat skin tones.',
-    tip: ['Lose the overhead light', 'Ceiling light creates hard shadows. Mirror light from the side is usually kinder.'],
-  },
-  night: {
-    title: 'Use a second phone as a soft light.',
-    body: 'Open a white screen at roughly 60% brightness and hold it at arm’s length beside the camera.',
-    tip: ['Bring the screen closer', 'A nearby white screen creates softer light. Turn night mode off for a more neutral color.'],
-  },
-};
-
-const positions = {
-  left: { x: '15%', text: 'to the left at 45°' },
-  front: { x: '50%', text: 'just behind the camera' },
-  right: { x: '85%', text: 'to the right at 45°' },
-  back: { x: '68%', text: 'behind you as a rim light' },
-};
-
-const state = { preset: 'soft', room: 'window', position: 'left' };
-
-function kelvinToRgb(kelvin) {
-  const t = (kelvin - 2700) / 3800;
-  const cold = [195, 220, 255];
-  const warm = [255, 178, 112];
-  return warm.map((value, i) => Math.round(value + (cold[i] - value) * t)).join(', ');
-}
-
-function updateScore() {
-  const brightness = Number(brightnessRange.value);
-  const warmth = Number(warmthRange.value);
-  const softness = Number(softnessRange.value);
-  let score = 96;
-  score -= Math.max(0, Math.abs(brightness - 2) - 5) * 1.2;
-  score -= Math.max(0, 55 - softness) * .28;
-  if (warmth < 2900 || warmth > 6100) score -= 7;
-  if (state.position === 'back') score -= 8;
-  if (state.room === 'bathroom') score -= 4;
-  score = Math.max(58, Math.round(score));
-  scoreValue.textContent = score;
-  scoreText.textContent = score >= 90 ? 'Beautifully balanced' : score >= 80 ? 'Ready for a thoughtful test' : 'One gentle tweak left';
-}
-
-function buildTips() {
-  const room = rooms[state.room];
-  const softness = Number(softnessRange.value);
-  const brightness = Number(brightnessRange.value);
-  const dynamicTitle = softness < 50 ? 'Soften the source' : brightness > 10 ? 'Protect the highlights' : 'Make the light larger';
-  const dynamicBody = softness < 50
-    ? 'Place a thin white cloth or matte shower curtain between you and the lamp. Keep material away from hot bulbs.'
-    : brightness > 10
-      ? 'Tap the brightest area and lower exposure slightly. This keeps details visible.'
-      : 'A large window or light bounced from a pale wall creates softer transitions than a small direct lamp.';
-
-  tipsGrid.innerHTML = `
-    <article class="tip-card featured"><span>YOUR #1 TIP</span><h3>${room.tip[0]}</h3><p>${room.tip[1]}</p></article>
-    <article class="tip-card"><span>LIGHT SHAPE</span><h3>${dynamicTitle}</h3><p>${dynamicBody}</p></article>
-    <article class="tip-card"><span>CAMERA</span><h3>Lens first</h3><p>A quick wipe with a soft cloth removes the foggy phone glow immediately.</p></article>`;
-}
-
-function updateRecipe() {
-  const room = rooms[state.room];
-  recipe.innerHTML = `<span class="recipe-number">01</span><div><strong>${room.title}</strong><p>${room.body} Place the key light ${positions[state.position].text}.</p></div>`;
-}
-
-function updateVisuals() {
-  const brightness = Number(brightnessRange.value);
-  const warmth = Number(warmthRange.value);
-  const softness = Number(softnessRange.value);
-  scene.style.setProperty('--light-x', positions[state.position].x);
-  scene.style.setProperty('--light-color', kelvinToRgb(warmth));
-  scene.style.setProperty('--light-opacity', Math.max(.25, Math.min(.9, .56 + brightness / 55)));
-  scene.style.setProperty('--softness', `${Math.round(20 + softness * .85)}px`);
-  scene.style.setProperty('--subject-brightness', Math.max(.7, 1 + brightness / 70));
-  brightnessValue.value = `${brightness >= 0 ? '+' : ''}${(brightness / 10).toFixed(1)}`;
-  warmthValue.value = `${warmth}K`;
-  softnessValue.value = `${softness}%`;
-  updateScore();
-  updateRecipe();
-  buildTips();
-  updateCameraGuide();
-}
-
-function selectPosition(position) {
-  state.position = position;
-  document.querySelectorAll('.position-buttons button').forEach(button => button.setAttribute('aria-pressed', button.dataset.position === position));
-  updateVisuals();
-}
-
-document.querySelectorAll('.preset').forEach(button => button.addEventListener('click', () => {
-  state.preset = button.dataset.preset;
-  const preset = presets[state.preset];
-  document.querySelectorAll('.preset').forEach(item => {
-    const active = item === button;
-    item.classList.toggle('active', active);
-    item.setAttribute('aria-pressed', active);
-  });
-  scene.className = `scene preset-${state.preset}`;
-  sceneLabel.textContent = preset.label;
-  presetBadge.textContent = preset.badge;
-  brightnessRange.value = preset.brightness;
-  warmthRange.value = preset.warmth;
-  softnessRange.value = preset.softness;
-  selectPosition(preset.position);
-}));
-
-document.querySelectorAll('.position-buttons button').forEach(button => button.addEventListener('click', () => selectPosition(button.dataset.position)));
-[brightnessRange, warmthRange, softnessRange].forEach(input => input.addEventListener('input', updateVisuals));
-roomSelect.addEventListener('change', () => { state.room = roomSelect.value; updateVisuals(); });
-
-copyButton.addEventListener('click', async () => {
-  const plan = `Heartfirst — my romantic lighting plan\nMood: ${presets[state.preset].label}\nRoom: ${roomSelect.options[roomSelect.selectedIndex].text}\nLight: ${positions[state.position].text}\nBrightness: ${brightnessValue.value}\nColor: ${warmthValue.value}\nSoftness: ${softnessValue.value}\n\n${rooms[state.room].title} ${rooms[state.room].body}\n\nOnly send when it has been clearly invited.`;
-  try {
-    await navigator.clipboard.writeText(plan);
-    copyStatus.textContent = 'Your light plan is copied.';
-  } catch {
-    copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.';
-  }
-});
+import {
+  brightnessRange,
+  initLightPlan,
+  kelvinToRgb,
+  positions,
+  presets,
+  rooms,
+  state,
+  warmthRange,
+} from './js/light-plan.js';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -301,8 +159,6 @@ let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
 let capturedFileName = 'heartfirst-private-card.jpg';
-const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
-const POLICY_DISPLAY = POLICY_URL.replace(/^https?:\/\//, '');
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
@@ -324,152 +180,6 @@ function photoTimestamp() {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date());
-}
-
-function fitStampText(context, text, maxWidth) {
-  if (context.measureText(text).width <= maxWidth) return text;
-  let shortened = text;
-  while (shortened.length > 1 && context.measureText(`${shortened}…`).width > maxWidth) {
-    shortened = shortened.slice(0, -1);
-  }
-  return `${shortened}…`;
-}
-
-function wrapCardText(context, text, maxWidth, maxLines = 2) {
-  const words = text.split(/\s+/);
-  const lines = [];
-  let line = '';
-  words.forEach(word => {
-    const candidate = line ? `${line} ${word}` : word;
-    if (context.measureText(candidate).width <= maxWidth || !line) {
-      line = candidate;
-      return;
-    }
-    lines.push(line);
-    line = word;
-  });
-  if (line) lines.push(line);
-  if (lines.length > maxLines) {
-    const visible = lines.slice(0, maxLines);
-    visible[maxLines - 1] = fitStampText(context, `${visible[maxLines - 1]} ${lines.slice(maxLines).join(' ')}`, maxWidth);
-    return visible;
-  }
-  return lines;
-}
-
-function drawPhotoStamp(context, width, height) {
-  const recipient = currentRecipient();
-  const sender = currentSender();
-  const message = currentMessage();
-  const timestamp = photoTimestamp();
-  const scale = Math.min(width, height * .9);
-  const padding = Math.max(20, Math.round(scale * .032));
-  const titleSize = Math.max(32, Math.round(scale * .052));
-  const metaSize = Math.max(15, Math.round(scale * .022));
-  const messageSize = Math.max(19, Math.round(scale * .03));
-  const policySize = Math.max(11, Math.round(scale * .016));
-  const headerSize = Math.max(11, Math.round(scale * .015));
-  const messageLineHeight = messageSize * 1.28;
-  const frameInset = Math.max(12, Math.round(scale * .018));
-  const textLeft = frameInset + padding;
-  const textRight = width - frameInset - padding;
-  const contentWidth = textRight - textLeft;
-  const policyY = height - frameInset - padding * .62;
-  const detailsY = policyY - policySize - padding * .5;
-  const namesY = detailsY - metaSize - padding * .55;
-  const dividerY = namesY - metaSize - padding * .72;
-
-  context.save();
-  context.filter = 'none';
-  context.globalCompositeOperation = 'source-over';
-  context.strokeStyle = 'rgba(255, 218, 183, .8)';
-  context.lineWidth = Math.max(2, Math.round(scale * .003));
-  context.strokeRect(frameInset, frameInset, width - frameInset * 2, height - frameInset * 2);
-
-  const cornerLength = Math.max(28, Math.round(scale * .065));
-  context.strokeStyle = 'rgba(255, 255, 255, .5)';
-  context.lineWidth = Math.max(1, Math.round(scale * .0015));
-  [[frameInset, frameInset, 1, 1], [width - frameInset, frameInset, -1, 1], [frameInset, height - frameInset, 1, -1], [width - frameInset, height - frameInset, -1, -1]].forEach(([x, y, dx, dy]) => {
-    context.beginPath();
-    context.moveTo(x, y + dy * cornerLength);
-    context.lineTo(x, y);
-    context.lineTo(x + dx * cornerLength, y);
-    context.stroke();
-  });
-
-  context.font = `italic 500 ${messageSize}px Georgia, serif`;
-  const messageLines = wrapCardText(context, message, contentWidth, 2);
-  const messageLastY = dividerY - padding * .65;
-  const messageFirstY = messageLastY - Math.max(0, messageLines.length - 1) * messageLineHeight;
-  const titleY = messageFirstY - messageSize - padding * .62;
-  const headerY = titleY - titleSize - padding * .48;
-  const gradientStart = Math.max(height * .5, headerY - padding * 2.2);
-  const vignette = context.createLinearGradient(0, gradientStart, 0, height);
-  vignette.addColorStop(0, 'rgba(18, 9, 15, 0)');
-  vignette.addColorStop(.36, 'rgba(18, 9, 15, .55)');
-  vignette.addColorStop(1, 'rgba(14, 7, 12, .96)');
-  context.fillStyle = vignette;
-  context.fillRect(0, gradientStart, width, height - gradientStart);
-
-  context.textAlign = 'left';
-  context.textBaseline = 'alphabetic';
-  context.fillStyle = '#ffb1bd';
-  context.font = `900 ${headerSize}px system-ui, sans-serif`;
-  context.fillText('PRIVATE PHOTO CARD  ·  HEARTFIRST', textLeft, headerY);
-
-  context.fillStyle = '#ffe0bd';
-  context.font = `700 ${titleSize}px Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif`;
-  context.shadowColor = 'rgba(255, 187, 157, .2)';
-  context.shadowBlur = Math.max(8, scale * .018);
-  context.fillText('From the heart ❤️', textLeft, titleY);
-  context.shadowBlur = 0;
-
-  context.fillStyle = '#fffaf5';
-  context.font = `italic 500 ${messageSize}px Georgia, serif`;
-  messageLines.forEach((line, index) => context.fillText(line, textLeft, messageFirstY + index * messageLineHeight));
-
-  const divider = context.createLinearGradient(textLeft, 0, textRight, 0);
-  divider.addColorStop(0, 'rgba(255, 208, 163, .75)');
-  divider.addColorStop(.7, 'rgba(255, 208, 163, .18)');
-  divider.addColorStop(1, 'rgba(255, 208, 163, 0)');
-  context.fillStyle = divider;
-  context.fillRect(textLeft, dividerY, contentWidth, Math.max(1, scale * .002));
-
-  context.fillStyle = '#fffaf5';
-  context.font = `800 ${metaSize}px system-ui, sans-serif`;
-  context.textAlign = 'left';
-  context.fillText(fitStampText(context, `For ${recipient}`, contentWidth * .46), textLeft, namesY);
-  context.textAlign = 'right';
-  context.fillText(fitStampText(context, `From ${sender}`, contentWidth * .46), textRight, namesY);
-
-  context.fillStyle = '#d9cbd3';
-  context.font = `500 ${metaSize}px system-ui, sans-serif`;
-  context.textAlign = 'left';
-  context.fillText(timestamp, textLeft, detailsY);
-
-  context.fillStyle = '#f4d6a2';
-  context.font = `600 ${policySize}px system-ui, sans-serif`;
-  context.fillText(fitStampText(context, `FAIR USE  ·  ${POLICY_DISPLAY}`, contentWidth), textLeft, policyY);
-
-  const sealRadius = Math.max(22, Math.round(scale * .042));
-  const sealX = textRight - sealRadius;
-  const sealY = headerY + titleSize * .65;
-  context.beginPath();
-  context.fillStyle = 'rgba(155, 54, 80, .94)';
-  context.arc(sealX, sealY, sealRadius, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = 'rgba(255, 218, 183, .85)';
-  context.lineWidth = Math.max(2, scale * .002);
-  context.stroke();
-  context.fillStyle = '#ffe0bd';
-  context.font = `700 ${Math.round(sealRadius * .85)}px Georgia, serif`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText('♥', sealX, sealY + sealRadius * .05);
-  context.restore();
-
-  const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
-  capturedFileName = `heartfirst-card-for-${safeRecipient}.jpg`;
 }
 
 function loadImage(dataUrl) {
@@ -543,69 +253,6 @@ function updatePrivacyPreview() {
   });
 }
 
-function drawPixelLayer(context, basePhoto, element, width, height) {
-  const diameter = Math.max(42, width * element.size);
-  const radius = diameter / 2;
-  const centerX = width * element.x;
-  const centerY = height * element.y;
-  const sourceX = Math.max(0, centerX - radius);
-  const sourceY = Math.max(0, centerY - radius);
-  const sourceWidth = Math.min(width - sourceX, diameter - Math.max(0, radius - centerX));
-  const sourceHeight = Math.min(height - sourceY, diameter - Math.max(0, radius - centerY));
-  const mosaic = document.createElement('canvas');
-  mosaic.width = Math.max(4, Math.round(sourceWidth / 28));
-  mosaic.height = Math.max(4, Math.round(sourceHeight / 28));
-  const mosaicContext = mosaic.getContext('2d');
-  mosaicContext.drawImage(basePhoto, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, mosaic.width, mosaic.height);
-  context.save();
-  context.beginPath();
-  context.arc(centerX, centerY, radius, 0, Math.PI * 2);
-  context.clip();
-  context.imageSmoothingEnabled = false;
-  context.drawImage(mosaic, sourceX, sourceY, sourceWidth, sourceHeight);
-  context.restore();
-}
-
-function drawPrivacyEdits(context, basePhoto, width, height) {
-  privacyElements.filter(element => element.type !== 'emoji').forEach(element => {
-    const size = Math.max(42, width * element.size);
-    const x = width * element.x;
-    const y = height * element.y;
-    if (element.type === 'pixel') {
-      drawPixelLayer(context, basePhoto, element, width, height);
-      return;
-    }
-    context.save();
-    context.beginPath();
-    context.arc(x, y, size / 2, 0, Math.PI * 2);
-    context.clip();
-    context.filter = `blur(${Math.max(34, width * .055)}px) saturate(.45)`;
-    context.drawImage(basePhoto, 0, 0, width, height);
-    context.filter = 'none';
-    context.fillStyle = 'rgba(24, 13, 22, .22)';
-    context.fillRect(0, 0, width, height);
-    context.restore();
-  });
-
-  privacyElements.filter(element => element.type === 'emoji').forEach(element => {
-    const size = Math.max(42, width * element.size);
-    const x = width * element.x;
-    const y = height * element.y;
-    context.save();
-    context.filter = 'none';
-    context.globalCompositeOperation = 'source-over';
-    context.beginPath();
-    context.arc(x, y, size * .5, 0, Math.PI * 2);
-    context.fillStyle = 'rgba(20, 12, 18, .2)';
-    context.fill();
-    context.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(element.value, x, y + size * .04);
-    context.restore();
-  });
-}
-
 function resetPrivacyEditor() {
   privacyElements = [];
   activePrivacyIndex = -1;
@@ -644,8 +291,13 @@ async function sealEcard() {
     cameraCanvas.height = basePhotoHeight;
     const context = cameraCanvas.getContext('2d');
     context.drawImage(basePhoto, 0, 0, basePhotoWidth, basePhotoHeight);
-    drawPrivacyEdits(context, basePhoto, basePhotoWidth, basePhotoHeight);
-    drawPhotoStamp(context, basePhotoWidth, basePhotoHeight);
+    drawPrivacyEdits(context, basePhoto, privacyElements, basePhotoWidth, basePhotoHeight);
+    capturedFileName = drawPhotoCard(context, basePhotoWidth, basePhotoHeight, {
+      recipient: currentRecipient(),
+      sender: currentSender(),
+      message: currentMessage(),
+      timestamp: photoTimestamp(),
+    });
     capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
     capturedImage.src = capturedDataUrl;
     emojiEditor.hidden = true;
@@ -962,8 +614,11 @@ async function sharePhoto() {
   }
 
   try {
-    const blob = await (await fetch(capturedDataUrl)).blob();
-    const file = new File([blob], capturedFileName, { type: 'image/jpeg' });
+    const [metadata, encoded] = capturedDataUrl.split(',');
+    const mimeType = metadata.match(/^data:([^;]+)/)?.[1] || 'image/jpeg';
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    const blob = new Blob([bytes], { type: mimeType });
+    const file = new File([blob], capturedFileName, { type: mimeType });
     const shareData = {
       files: [file],
       title: 'A private Heartfirst card',
@@ -1024,18 +679,8 @@ privacyButtons.forEach(button => button.addEventListener('click', () => {
   setCameraStatus(`${element.type === 'emoji' ? 'Emoji' : element.type === 'blur' ? 'Blur' : 'Pixel layer'} added. Drag it on the photo; tap a layer to select it.`);
 }));
 
-function clampPrivacyElement(element) {
-  if (element.type !== 'emoji') {
-    element.x = Math.min(1, Math.max(0, element.x));
-    element.y = Math.min(1, Math.max(0, element.y));
-    return;
-  }
-  const horizontalEdge = Math.min(.48, element.size / 2);
-  const bounds = displayedPhotoBounds();
-  const verticalSize = bounds.height ? element.size * bounds.width / bounds.height : element.size;
-  const verticalEdge = Math.min(.48, verticalSize / 2);
-  element.x = Math.min(1 - horizontalEdge, Math.max(horizontalEdge, element.x));
-  element.y = Math.min(1 - verticalEdge, Math.max(verticalEdge, element.y));
+function constrainPrivacyElement(element) {
+  clampLayerToBounds(element, displayedPhotoBounds());
 }
 
 function privacyPointerPosition(event) {
@@ -1052,7 +697,7 @@ emojiSizeRange.addEventListener('input', () => {
   const activeElement = activePrivacyElement();
   if (!activeElement) return;
   activeElement.size = Number(emojiSizeRange.value) / 100;
-  clampPrivacyElement(activeElement);
+  constrainPrivacyElement(activeElement);
   emojiSizeValue.value = `${emojiSizeRange.value}%`;
   updatePrivacyPreview();
 });
@@ -1062,7 +707,7 @@ maxCoverButton.addEventListener('click', () => {
   activeElement.size = .9;
   activeElement.x = .5;
   activeElement.y = .5;
-  clampPrivacyElement(activeElement);
+  constrainPrivacyElement(activeElement);
   updatePrivacyPreview();
   setCameraStatus(`Maximum ${activeElement.type} coverage applied. Drag it to any edge or corner.`);
 });
@@ -1084,7 +729,7 @@ capturedImage.addEventListener('pointerdown', event => {
   if (selectedIndex < 0) {
     activeElement.x = point.x;
     activeElement.y = point.y;
-    clampPrivacyElement(activeElement);
+    constrainPrivacyElement(activeElement);
   }
   privacyDrag = {
     pointerId: event.pointerId,
@@ -1102,7 +747,7 @@ capturedImage.addEventListener('pointermove', event => {
   const activeElement = activePrivacyElement();
   activeElement.x = point.x - privacyDrag.offsetX;
   activeElement.y = point.y - privacyDrag.offsetY;
-  clampPrivacyElement(activeElement);
+  constrainPrivacyElement(activeElement);
   updatePrivacyPreview();
 });
 capturedImage.addEventListener('pointerup', event => {
@@ -1163,4 +808,4 @@ if ('serviceWorker' in navigator) {
 setFlowStep(1);
 updateShareAvailability();
 updateReflectionConsent();
-updateVisuals();
+initLightPlan(updateCameraGuide);
