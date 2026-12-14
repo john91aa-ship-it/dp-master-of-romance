@@ -1,8 +1,8 @@
-# Heartfirst — The Intimate Photo Guide
+# Heartfirst: The Intimate Photo Guide
 
-Heartfirst — The Intimate Photo Guide is a dependency-free, static guide for adults to plan, light, protect and optionally turn a wanted intimate photo into an e-card with specific, ongoing consent. Photos are processed locally in the browser and are never uploaded by the app.
+Heartfirst: The Intimate Photo Guide is a dependency free, static guide for adults to plan, light, protect and optionally turn a wanted intimate photo into an card with specific, ongoing consent. Photos are processed locally in the browser and are never uploaded by the app.
 
-The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, test-photo guidance, a consent-and-boundaries pause, privacy layers, a private photo export and an optional e-card reveal before sharing.
+The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, test-photo guidance, a deliberate consent decision with five questions, a written reflection and a timed pause, privacy layers, a private photo export and an optional card reveal before sharing.
 
 ## Architecture
 
@@ -16,7 +16,7 @@ dist/
 ├── js/
 │   ├── light-plan.js       Lighting presets and preview state
 │   ├── privacy-tools.js    Blur, pixel and emoji canvas rendering
-│   └── card-renderer.js    Optional finished e-card renderer
+│   └── card-renderer.js    Optional finished card renderer
 ├── manifest.webmanifest    Installable web-app metadata
 ├── sw.js                   Offline asset cache
 └── icon.svg                App icon
