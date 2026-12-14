@@ -23,7 +23,7 @@ const simplePlanNote = document.querySelector('#simplePlanNote');
 
 export const presets = {
   soft: { label: 'Soft & tender', badge: 'TENDER', brightness: 3, warmth: 4200, softness: 82, position: 'left' },
-  dramatic: { label: 'Film-like contrast', badge: 'FILM', brightness: -4, warmth: 3800, softness: 38, position: 'right' },
+  dramatic: { label: 'Film style contrast', badge: 'FILM', brightness: -4, warmth: 3800, softness: 38, position: 'right' },
   warm: { label: 'Candlelit & close', badge: 'CANDLE', brightness: -1, warmth: 3100, softness: 70, position: 'left' },
   clean: { label: 'Clear morning light', badge: 'DAWN', brightness: 6, warmth: 5200, softness: 62, position: 'front' },
 };
@@ -36,19 +36,19 @@ export const rooms = {
     note: 'You only need the window and your phone.',
   },
   lamp: {
-    title: 'One-lamp setup selected.',
+    title: 'One lamp setup selected.',
     body: 'Point the lamp at a pale wall beside you. Use the glow on the wall instead of the bare bulb.',
     tip: ['Bounce, do not blast', 'A bare lamp creates hard shadows. Point it at a pale wall beside you instead.'],
     note: 'You only need one lamp, a pale wall and your phone.',
   },
   bathroom: {
-    title: 'Mirror-light setup selected.',
+    title: 'Mirror light setup selected.',
     body: 'Switch off the ceiling light. Stand a small step to one side of the mirror light.',
     tip: ['Lose the overhead light', 'Ceiling light creates hard shadows. Mirror light from the side is usually kinder.'],
     note: 'Use the mirror light only and check every reflection.',
   },
   night: {
-    title: 'Second-phone setup selected.',
+    title: 'Second phone setup selected.',
     body: 'Open a plain white screen on the second phone and hold it one arm’s length to the side.',
     tip: ['Bring the screen closer', 'A nearby white screen creates softer light. Turn night mode off for a more neutral color.'],
     note: 'Use one white phone screen and switch coloured lights off.',
@@ -66,21 +66,21 @@ const photoIntents = {
   romantic: {
     preset: 'soft',
     title: 'A warm, close crop',
-    body: 'Use a relaxed three-quarter angle and leave a little breathing room around the subject.',
+    body: 'Use a relaxed angled view and leave a little breathing room around the subject.',
     privacy: 'Keep identifying details and the room outside the frame.',
-    shot: 'Frame a close detail from a gentle three-quarter angle; avoid a flat straight-on view.',
+    shot: 'Frame a close detail from a gentle angle; avoid a flat view from straight ahead.',
   },
   playful: {
     preset: 'warm',
     title: 'A playful, implied detail',
     body: 'Let a sheet, shirt or shadow do part of the storytelling instead of showing everything.',
     privacy: 'Plan one crop or emoji layer before you take the photo.',
-    shot: 'Use an off-centre crop and let fabric or shadow create a playful reveal.',
+    shot: 'Use an asymmetrical crop and let fabric or shadow create a playful reveal.',
   },
   mysterious: {
     preset: 'dramatic',
-    title: 'A film-like shape in shadow',
-    body: 'Turn away from the light so it traces the shape while the camera-facing side stays subtle.',
+    title: 'A film style shape in shadow',
+    body: 'Turn away from the light so it traces the shape while the side facing the camera stays subtle.',
     privacy: 'Check mirrors, tattoos, windows and reflections before shooting.',
     shot: 'Turn the subject halfway away from the light and keep the bright edge visible.',
   },
@@ -259,7 +259,7 @@ function selectPosition(position) {
 
 function copyLightPlan() {
   const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${label}: ${text}`).join('\n');
-  const plan = `Heartfirst Intimate Photo Guide — my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send while consent is current, specific and freely given, and respect the agreed privacy and storage boundaries.`;
+  const plan = `Heartfirst Intimate Photo Guide: my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send while consent is current, specific and freely given, and respect the agreed privacy and storage boundaries.`;
   navigator.clipboard.writeText(plan)
     .then(() => { copyStatus.textContent = 'Your light plan is copied.'; })
     .catch(() => { copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.'; });
