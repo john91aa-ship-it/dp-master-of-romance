@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=31';
+import { t } from './i18n.js?v=32';
 
 export const POLICY_URL = 'https://john91aa-ship-it.github.io/dp-master-of-romance/fair-use.html';
 const POLICY_DISPLAY = POLICY_URL.replace(/^https?:\/\//, '');
