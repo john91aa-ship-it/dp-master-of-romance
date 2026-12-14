@@ -1025,6 +1025,11 @@ privacyButtons.forEach(button => button.addEventListener('click', () => {
 }));
 
 function clampPrivacyElement(element) {
+  if (element.type !== 'emoji') {
+    element.x = Math.min(1, Math.max(0, element.x));
+    element.y = Math.min(1, Math.max(0, element.y));
+    return;
+  }
   const horizontalEdge = Math.min(.48, element.size / 2);
   const bounds = displayedPhotoBounds();
   const verticalSize = bounds.height ? element.size * bounds.width / bounds.height : element.size;
@@ -1059,7 +1064,7 @@ maxCoverButton.addEventListener('click', () => {
   activeElement.y = .5;
   clampPrivacyElement(activeElement);
   updatePrivacyPreview();
-  setCameraStatus(`Maximum ${activeElement.type} coverage applied. Drag it vertically to cover the exact area.`);
+  setCameraStatus(`Maximum ${activeElement.type} coverage applied. Drag it to any edge or corner.`);
 });
 capturedImage.addEventListener('pointerdown', event => {
   if (emojiEditor.hidden || !privacyElements.length) return;

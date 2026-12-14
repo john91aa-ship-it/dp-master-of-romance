@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <header class="topbar">
@@ -239,7 +239,7 @@
           <div id="emojiEditor" class="emoji-editor" hidden>
             <div class="emoji-editor-copy">
               <strong>Edit the photo</strong>
-              <span>1 · Add a layer &nbsp; 2 · Drag it on the photo &nbsp; 3 · Resize it</span>
+              <span>1 · Add a layer &nbsp; 2 · Drag it—even into a corner &nbsp; 3 · Resize it</span>
             </div>
             <div class="emoji-palette" role="group" aria-label="Add a privacy layer">
               <button type="button" data-privacy="blur" aria-pressed="false">Blur</button>
@@ -252,7 +252,7 @@
               <button type="button" data-privacy="emoji" data-value="🫶" aria-pressed="false" aria-label="Add heart hands emoji">🫶</button>
             </div>
             <div class="emoji-size"><label for="emojiSizeRange">Active layer size</label><input id="emojiSizeRange" type="range" min="10" max="90" value="22"><output id="emojiSizeValue">22%</output><button id="maxCoverButton" type="button" disabled>Max cover</button></div>
-            <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Choose a layer, then drag it anywhere on the photo.</p>
+            <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Blur and Pixel can overlap every edge and corner. Emoji stay safely inside the photo.</p>
             <div class="emoji-editor-actions">
               <button id="undoPrivacyButton" type="button" disabled>Undo</button>
               <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
@@ -284,6 +284,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>
