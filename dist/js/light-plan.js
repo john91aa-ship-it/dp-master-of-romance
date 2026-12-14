@@ -259,7 +259,7 @@ function selectPosition(position) {
 
 function copyLightPlan() {
   const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${label}: ${text}`).join('\n');
-  const plan = `The Ethical Dick Pic Guide — my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send when it has been clearly invited.`;
+  const plan = `Heartfirst Intimate Photo Guide — my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send while consent is current, specific and freely given, and respect the agreed privacy and storage boundaries.`;
   navigator.clipboard.writeText(plan)
     .then(() => { copyStatus.textContent = 'Your light plan is copied.'; })
     .catch(() => { copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.'; });
