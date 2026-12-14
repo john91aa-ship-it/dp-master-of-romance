@@ -439,7 +439,22 @@ const DUTCH = {
   "Add to Home Screen": "Zet op beginscherm",
   "TENDER": "TEDER",
   "CANDLE": "KAARS",
-  "DAWN": "OCHTEND"
+  "DAWN": "OCHTEND",
+  "Intimate photo guide steps": "Stappen van de gids voor intieme foto's",
+  "Step two: create your light plan": "Stap twee: maak je lichtplan",
+  "Photo intention": "Foto intentie",
+  "Abstract lighting preview": "Voorbeeld van de lichtopstelling",
+  "Lighting mood": "Lichtsfeer",
+  "Position of the light source": "Positie van de lichtbron",
+  "Light direction": "Lichtrichting",
+  "Add a privacy layer": "Voeg een privacylaag toe",
+  "Add heart emoji": "Voeg een hart emoji toe",
+  "Add smiling emoji": "Voeg een glimlach emoji toe",
+  "Add flower emoji": "Voeg een bloem emoji toe",
+  "Add star emoji": "Voeg een ster emoji toe",
+  "Add cloud emoji": "Voeg een wolk emoji toe",
+  "Add heart hands emoji": "Voeg een hart handen emoji toe",
+  "Your locally edited private photo": "Je lokaal bewerkte privéfoto"
 };
 const ENGLISH_BY_DUTCH = new Map(Object.entries(DUTCH).map(([english, dutch]) => [dutch, english]));
 const listeners = new Set();
@@ -505,8 +520,8 @@ function translateTree(root = document.documentElement) {
     if (!parent || parent.matches('script, style')) continue;
     translateTextNode(node);
   }
-  root.querySelectorAll?.('[placeholder], [aria-label], [title]').forEach(element => {
-    ['placeholder', 'aria-label', 'title'].forEach(name => {
+  root.querySelectorAll?.('[placeholder], [aria-label], [title], [alt]').forEach(element => {
+    ['placeholder', 'aria-label', 'title', 'alt'].forEach(name => {
       if (element.hasAttribute(name)) translateAttribute(element, name);
     });
   });
@@ -538,7 +553,7 @@ function observeTranslations() {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['placeholder', 'aria-label', 'title', 'content'],
+    attributeFilter: ['placeholder', 'aria-label', 'title', 'alt', 'content'],
   });
 }
 
