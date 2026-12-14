@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#100b12">
   <meta name="description" content="Partner with Heartfirst on consent-first, privacy-first digital intimacy education and campaigns.">
   <title>For partners: Heartfirst</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +17,10 @@
       <span class="brand-mark" aria-hidden="true"><i></i></span>
       <span class="brand-copy"><strong>HEARTFIRST</strong><small>Consent · privacy · care</small></span>
     </a>
-    <a class="back-link" href="./">Open the guide</a>
+    <div class="topbar-actions">
+      <button class="language-toggle" type="button" data-language-toggle aria-label="Schakel naar Nederlands">NL</button>
+      <a class="back-link" href="./">Open the guide</a>
+    </div>
   </header>
 
   <main class="partner-main">
@@ -92,7 +95,7 @@
     <section class="partner-boundary" aria-labelledby="boundaryTitle">
       <div><p class="kicker">CLEAR BOUNDARIES</p><h2 id="boundaryTitle">What the guide is and is not.</h2></div>
       <div class="partner-boundary-copy">
-        <p><strong>It is</strong> an educational, guide for adults for ongoing consent, boundaries, composition, lighting and privacy.</p>
+        <p><strong>It is</strong> an educational guide for adults for ongoing consent, boundaries, composition, lighting and privacy.</p>
         <p><strong>It is not</strong> a dating service, image hosting platform or guarantee that a recipient will keep a shared image private.</p>
       </div>
     </section>
@@ -109,5 +112,6 @@
     <span>© 2026 Heartfirst · The Intimate Photo Guide · Adults only.</span>
     <span class="footer-links"><a href="./">Open the guide</a><i aria-hidden="true">·</i><a href="fair-use.html">Fair Use & Responsible Use</a></span>
   </footer>
+  <script type="module" src="js/i18n.js?v=31"></script>
 </body>
 </html>
