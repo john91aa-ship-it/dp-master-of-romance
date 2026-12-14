@@ -1,4 +1,4 @@
-import { t, onLanguageChange } from './i18n.js?v=31';
+import { t, onLanguageChange } from './i18n.js?v=32';
 
 export const scene = document.querySelector('#scene');
 export const roomSelect = document.querySelector('#roomSelect');
