@@ -1,9 +1,9 @@
 import {
   initLightPlan,
   roomSelect,
-} from './js/light-plan.js?v=29';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=29';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=29';
+} from './js/light-plan.js?v=30';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=30';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=30';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -17,16 +17,15 @@ const pauseButton = document.querySelector('#pauseButton');
 const pausePrompt = document.querySelector('#pausePrompt');
 const pauseFill = document.querySelector('#pauseFill');
 const pauseStatus = document.querySelector('#pauseStatus');
-const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
-const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
-const cameraBoundaryCheck = document.querySelector('#cameraBoundaryCheck');
-const cameraPrivateMomentCheck = document.querySelector('#cameraPrivateMomentCheck');
-const cameraTomorrowCheck = document.querySelector('#cameraTomorrowCheck');
-const reflectionChecks = [cameraAdultCheck, cameraInviteCheck, cameraBoundaryCheck, cameraPrivateMomentCheck, cameraTomorrowCheck];
+const consentInputs = [...document.querySelectorAll('[data-consent-answer]')];
+const consentGroups = ['consentAdult', 'consentInvite', 'consentBoundaries', 'consentMoment', 'consentChange'];
+const consentFirstChoice = document.querySelector('#consentFirstChoice');
+const consentReflection = document.querySelector('#consentReflection');
+const consentDecisionStatus = document.querySelector('#consentDecisionStatus');
 const pausePrompts = [
-  '“Is this specific photo welcome right now?”',
-  '“Are the privacy, saving and forwarding boundaries clear?”',
-  '“Can either person still change their mind freely?”',
+  '“Would this still feel respectful if nothing romantic followed?”',
+  '“Have I left room for an easy no and a change of mind?”',
+  '“Am I ready to protect this privacy after sharing?”',
 ];
 let pauseTimer = null;
 let flowReady = false;
@@ -48,11 +47,33 @@ function setFlowStep(step) {
 }
 
 function updateReflectionConsent() {
-  const ready = reflectionChecks.every(input => input.checked);
   if (flowReady || pauseTimer) return;
+  const answers = consentGroups.map(name => document.querySelector(`input[name="${name}"]:checked`));
+  const allAnswered = answers.every(Boolean);
+  const needsPause = answers.some(input => input?.value === 'pause');
+  const reflectionReady = consentReflection.value.trim().length >= 16;
+  const ready = allAnswered && !needsPause && reflectionReady;
+
   pauseButton.disabled = !ready;
-  pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check every consent point first';
-  pauseStatus.textContent = ready ? 'Ready when you are. The photo and envelope reveal come next.' : 'Complete the heart check to begin.';
+  pauseButton.textContent = ready ? 'I choose to pause before deciding' : 'Complete the decision first';
+
+  if (needsPause) {
+    consentDecisionStatus.dataset.state = 'caution';
+    consentDecisionStatus.textContent = 'Pause here. Uncertainty is a reason to talk, not to continue.';
+    pauseStatus.textContent = 'The guide stays locked until every answer is clear.';
+  } else if (!allAnswered) {
+    consentDecisionStatus.dataset.state = 'neutral';
+    consentDecisionStatus.textContent = 'Choose the honest answer to each question.';
+    pauseStatus.textContent = 'Complete the decision to begin.';
+  } else if (!reflectionReady) {
+    consentDecisionStatus.dataset.state = 'neutral';
+    consentDecisionStatus.textContent = 'Write one honest sentence about why sharing is good and safe for both of you.';
+    pauseStatus.textContent = 'Your reflection needs at least sixteen characters.';
+  } else {
+    consentDecisionStatus.dataset.state = 'ready';
+    consentDecisionStatus.textContent = 'Your answers are clear. Take the pause before you make a final choice.';
+    pauseStatus.textContent = 'Ready when you are. Sharing will still remain your choice.';
+  }
 }
 
 continueToLightButton.addEventListener('click', () => {
@@ -64,29 +85,30 @@ continueToLightButton.addEventListener('click', () => {
 continueToPauseButton.addEventListener('click', () => {
   setFlowStep(3);
   pauseStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => cameraAdultCheck.focus({ preventScroll: true }), 450);
+  window.setTimeout(() => consentFirstChoice.focus({ preventScroll: true }), 450);
 });
 
 pauseButton.addEventListener('click', () => {
   if (pauseTimer) return;
   let seconds = 15;
-  reflectionChecks.forEach(input => { input.disabled = true; });
+  consentInputs.forEach(input => { input.disabled = true; });
+  consentReflection.disabled = true;
   pauseButton.disabled = true;
-  pauseButton.textContent = 'Stay with the moment';
+  pauseButton.textContent = 'Stay with your decision';
   pauseFill.style.width = '0%';
-  pauseStatus.textContent = 'Breathe. Good intention does not need to rush.';
+  pauseStatus.textContent = 'Breathe. A thoughtful choice does not need to rush.';
   pauseTimer = setInterval(() => {
     seconds -= 1;
     pauseFill.style.width = `${(15 - seconds) / 15 * 100}%`;
     pausePrompt.textContent = pausePrompts[Math.min(2, Math.floor((15 - seconds) / 5))];
-    pauseStatus.textContent = `${seconds} seconds — no rush.`;
+    pauseStatus.textContent = `${seconds} seconds. No rush.`;
     if (seconds <= 0) {
       clearInterval(pauseTimer);
       pauseTimer = null;
       flowReady = true;
       updateShareAvailability();
-      pausePrompt.textContent = '“Now make it thoughtful, private and wanted.”';
-      pauseStatus.textContent = 'Pause complete. Sharing is now unlocked.';
+      pausePrompt.textContent = '“The pause is complete. You can still decide not to continue.”';
+      pauseStatus.textContent = 'Pause complete. You may continue, and sharing remains your choice.';
       pauseButton.textContent = 'Pause complete ♥';
       continueToCameraButton.hidden = false;
     }
@@ -220,7 +242,7 @@ function updatePrivacyControls() {
   } else {
     emojiSizeRange.max = 250;
     emojiSizeRange.value = 22;
-    emojiSizeValue.value = '—';
+    emojiSizeValue.value = 'None';
   }
 }
 
@@ -319,7 +341,7 @@ async function savePrivatePhoto() {
 async function sealEcard() {
   if (!basePhotoDataUrl) return;
   sealEcardButton.disabled = true;
-  setCameraStatus('Finishing the optional private e-card…');
+  setCameraStatus('Finishing the optional private card…');
   try {
     const basePhoto = await loadImage(basePhotoDataUrl);
     cameraCanvas.width = basePhotoWidth;
@@ -341,7 +363,7 @@ async function sealEcard() {
     cameraLive.classList.remove('editing');
     showEnvelopeReveal();
   } catch {
-    setCameraStatus('The e-card could not be sealed. Try the photo again.');
+    setCameraStatus('The card could not be sealed. Try the photo again.');
   } finally {
     sealEcardButton.disabled = false;
   }
@@ -360,13 +382,13 @@ function updateShareAvailability() {
   unlockShareButton.hidden = flowReady;
   if (capturedDataUrl) {
     if (finishMode === 'ecard' && !ecardOpened) {
-      setCameraStatus('Your e-card is sealed. Open the envelope to review it.');
+      setCameraStatus('Your card is sealed. Open the envelope to review it.');
     } else if (!privacyReady) {
       setCameraStatus('Photo ready. Complete the three final privacy checks before sharing.');
     } else {
       setCameraStatus(flowReady
         ? 'Final checks complete. You can now download or share.'
-        : 'Photo ready. Complete the 15-second wait before sharing.');
+        : 'Photo ready. Complete the 15 second wait before sharing.');
     }
   }
 }
@@ -460,7 +482,7 @@ async function loadPhotoFile(file) {
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
     setFlowStep(4);
-    setCameraStatus('Photo opened locally. Add privacy layers, then save a private photo or make an optional e-card.');
+    setCameraStatus('Photo opened locally. Add privacy layers, then save a private photo or make an optional card.');
   } catch {
     setCameraStatus('That photo could not be opened. Please choose another one.');
   }
@@ -502,15 +524,15 @@ function closeCamera() {
 async function sharePhoto() {
   if (!capturedDataUrl) return;
   if (!flowReady) {
-    setCameraStatus('Complete the 15-second wait in step 3 before sharing.');
+    setCameraStatus('Complete the 15 second wait in step 3 before sharing.');
     return;
   }
   if (!finishMode) {
-    setCameraStatus('Save the private photo or make the optional e-card before sharing.');
+    setCameraStatus('Save the private photo or make the optional card before sharing.');
     return;
   }
   if (finishMode === 'ecard' && !ecardOpened) {
-    setCameraStatus('Open the envelope and review the e-card before sharing.');
+    setCameraStatus('Open the envelope and review the card before sharing.');
     return;
   }
   if (!finalPrivacyReady()) {
@@ -528,7 +550,7 @@ async function sharePhoto() {
       ? {
           files: [file],
           title: 'A private card from Heartfirst',
-          text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
+          text: `From the heart ❤️. ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
         }
       : {
           files: [file],
@@ -554,7 +576,8 @@ async function sharePhoto() {
   }
 }
 
-reflectionChecks.forEach(input => input.addEventListener('change', updateReflectionConsent));
+consentInputs.forEach(input => input.addEventListener('change', updateReflectionConsent));
+consentReflection.addEventListener('input', updateReflectionConsent);
 document.querySelectorAll('[data-camera-entry]').forEach(button => button.addEventListener('click', openCameraStudio));
 document.querySelectorAll('[data-camera-jump]').forEach(button => button.addEventListener('click', openCameraStudio));
 continueToCameraButton.addEventListener('click', () => {
@@ -663,7 +686,7 @@ capturedImage.addEventListener('pointerup', event => {
   if (!privacyDrag || privacyDrag.pointerId !== event.pointerId) return;
   capturedImage.releasePointerCapture?.(event.pointerId);
   privacyDrag = null;
-  setCameraStatus('Position saved. Add another layer, save the private photo or make an optional e-card.');
+  setCameraStatus('Position saved. Add another layer, save the private photo or make an optional card.');
 });
 capturedImage.addEventListener('pointercancel', () => {
   privacyDrag = null;
@@ -708,7 +731,7 @@ downloadPhotoButton.addEventListener('click', () => {
   setCameraStatus('Downloaded to your device.');
 });
 copyConsentButton.addEventListener('click', async () => {
-  const consentQuestion = 'Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure—you can say no or change your mind. Please don’t forward it.';
+  const consentQuestion = 'Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure. You can say no or change your mind. Please don’t forward it.';
   try {
     await navigator.clipboard.writeText(consentQuestion);
     consentCopyStatus.textContent = 'Consent question copied.';
