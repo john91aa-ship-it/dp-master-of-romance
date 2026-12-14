@@ -1,3 +1,5 @@
+import { t, onLanguageChange } from './i18n.js?v=31';
+
 export const scene = document.querySelector('#scene');
 export const roomSelect = document.querySelector('#roomSelect');
 export const brightnessRange = document.querySelector('#brightnessRange');
@@ -131,9 +133,9 @@ function createTipCard(label, title, body, featured = false) {
   const labelElement = document.createElement('span');
   const heading = document.createElement('h3');
   const copy = document.createElement('p');
-  labelElement.textContent = label;
-  heading.textContent = title;
-  copy.textContent = body;
+  labelElement.textContent = t(label);
+  heading.textContent = t(title);
+  copy.textContent = t(body);
   article.append(labelElement, heading, copy);
   return article;
 }
@@ -159,16 +161,16 @@ function updateReadiness() {
     label = 'MOVE CLOSER';
     message = 'Bring the light closer to the subject';
   }
-  readinessBadge.textContent = label;
+  readinessBadge.textContent = t(label);
   readinessBadge.classList.toggle('tune', label !== 'READY');
-  scoreText.textContent = message;
+  scoreText.textContent = t(message);
 }
 
 function updateAssistant() {
   const intent = photoIntents[state.intent];
-  assistantTitle.textContent = intent.title;
-  assistantBody.textContent = intent.body;
-  assistantPrivacy.textContent = `Privacy cue: ${intent.privacy}`;
+  assistantTitle.textContent = t(intent.title);
+  assistantBody.textContent = t(intent.body);
+  assistantPrivacy.textContent = t('Privacy cue: {value}', { value: t(intent.privacy) });
 }
 
 function checklistItems() {
@@ -188,8 +190,8 @@ function buildSetupChecklist() {
     const heading = document.createElement('b');
     const detail = document.createElement('small');
     number.textContent = icons[index] || '•';
-    heading.textContent = label;
-    detail.textContent = text;
+    heading.textContent = t(label);
+    detail.textContent = t(text);
     copy.append(heading, detail);
     article.append(number, copy);
     fragment.append(article);
@@ -223,8 +225,8 @@ function updateRecipe() {
   const body = document.createElement('p');
   number.className = 'recipe-number';
   number.textContent = '✓';
-  title.textContent = 'That is enough to start.';
-  body.textContent = `${room.title} Take one test photo. If it looks too dark, move the light closer; if it looks too bright, step away.`;
+  title.textContent = t('That is enough to start.');
+  body.textContent = t('{roomTitle} Take one test photo. If it looks too dark, move the light closer; if it looks too bright, step away.', { roomTitle: t(room.title) });
   wrapper.append(title, body);
   recipe.replaceChildren(number, wrapper);
 }
@@ -241,7 +243,7 @@ function updateVisuals() {
   brightnessValue.value = `${brightness >= 0 ? '+' : ''}${(brightness / 10).toFixed(1)}`;
   warmthValue.value = `${warmth}K`;
   softnessValue.value = `${softness}%`;
-  simplePlanNote.textContent = rooms[state.room].note;
+  simplePlanNote.textContent = t(rooms[state.room].note);
   updateReadiness();
   updateAssistant();
   buildSetupChecklist();
@@ -258,8 +260,8 @@ function selectPosition(position) {
 }
 
 function copyLightPlan() {
-  const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${label}: ${text}`).join('\n');
-  const plan = `Heartfirst Intimate Photo Guide: my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send while consent is current, specific and freely given, and respect the agreed privacy and storage boundaries.`;
+  const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${t(label)}: ${t(text)}`).join('\n');
+  const plan = `${t('Heartfirst Intimate Photo Guide: my setup')}\n${t('Idea')}: ${t(photoIntents[state.intent].title)}\n${t('What I have')}: ${t(roomSelect.options[roomSelect.selectedIndex].text)}\n\n${steps}\n\n${t('Take one test photo and check that detail is visible. Only send while consent is current, specific and freely given, and respect the agreed privacy and storage boundaries.')}`;
   navigator.clipboard.writeText(plan)
     .then(() => { copyStatus.textContent = 'Your light plan is copied.'; })
     .catch(() => { copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.'; });
@@ -280,8 +282,8 @@ export function initLightPlan() {
       item.setAttribute('aria-pressed', String(active));
     });
     scene.className = `scene preset-${state.preset}`;
-    sceneLabel.textContent = preset.label;
-    presetBadge.textContent = preset.badge;
+    sceneLabel.textContent = t(preset.label);
+    presetBadge.textContent = t(preset.badge);
     brightnessRange.value = preset.brightness;
     warmthRange.value = preset.warmth;
     softnessRange.value = preset.softness;
@@ -309,5 +311,6 @@ export function initLightPlan() {
     updateVisuals();
   });
   copyButton.addEventListener('click', copyLightPlan);
+  onLanguageChange(updateVisuals);
   updateVisuals();
 }
