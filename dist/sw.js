@@ -1,10 +1,10 @@
-const CACHE = 'heartfirst-v20';
+const CACHE = 'heartfirst-v21';
 const ASSETS = [
   './',
   './index.html',
   './fair-use.html',
-  './styles.css?v=20',
-  './app.js?v=20',
+  './styles.css?v=21',
+  './app.js?v=21',
   './js/light-plan.js',
   './js/privacy-tools.js',
   './js/card-renderer.js',

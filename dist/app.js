@@ -146,6 +146,9 @@ const cameraRecipeTitle = document.querySelector('#cameraRecipeTitle');
 const cameraRecipeBody = document.querySelector('#cameraRecipeBody');
 const cameraLiveStatus = document.querySelector('#cameraLiveStatus');
 const cameraView = document.querySelector('#cameraView');
+const exposureMeter = document.querySelector('#exposureMeter');
+const exposureLabel = document.querySelector('#exposureLabel');
+const exposureHint = document.querySelector('#exposureHint');
 
 let cameraStream = null;
 let facingMode = 'user';
@@ -159,6 +162,11 @@ let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
 let capturedFileName = 'heartfirst-private-card.jpg';
+let exposureTimer = null;
+const exposureCanvas = document.createElement('canvas');
+exposureCanvas.width = 32;
+exposureCanvas.height = 32;
+const exposureContext = exposureCanvas.getContext('2d', { willReadFrequently: true });
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
@@ -395,7 +403,63 @@ function updateCameraGuide() {
   cameraVideo.style.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
 }
 
+function showExposureState(stateName, label, hint) {
+  exposureMeter.className = `exposure-meter ${stateName}`;
+  exposureLabel.textContent = label;
+  exposureHint.textContent = hint;
+}
+
+function updateExposureMeter() {
+  if (!cameraStream || cameraVideo.readyState < 2 || !cameraVideo.videoWidth || !exposureContext) return;
+  const width = cameraVideo.videoWidth;
+  const height = cameraVideo.videoHeight;
+  const sampleWidth = width * .42;
+  const sampleHeight = height * .42;
+  exposureContext.drawImage(
+    cameraVideo,
+    (width - sampleWidth) / 2,
+    (height - sampleHeight) / 2,
+    sampleWidth,
+    sampleHeight,
+    0,
+    0,
+    exposureCanvas.width,
+    exposureCanvas.height,
+  );
+  const pixels = exposureContext.getImageData(0, 0, exposureCanvas.width, exposureCanvas.height).data;
+  let total = 0;
+  let clippedHighlights = 0;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const luminance = pixels[index] * .2126 + pixels[index + 1] * .7152 + pixels[index + 2] * .0722;
+    total += luminance;
+    if (luminance > 238) clippedHighlights += 1;
+  }
+  const pixelCount = pixels.length / 4;
+  const average = total / pixelCount;
+  const highlightRatio = clippedHighlights / pixelCount;
+  if (average < 62) {
+    showExposureState('too-dark', 'TOO DARK', 'Move the key light closer or make it larger.');
+  } else if (average > 196 || highlightRatio > .16) {
+    showExposureState('too-bright', 'TOO BRIGHT', 'Step out of direct light or lower exposure.');
+  } else {
+    showExposureState('balanced', 'LIGHT BALANCED', 'Good detail in the centre of the frame.');
+  }
+}
+
+function stopExposureMeter() {
+  if (exposureTimer) window.clearInterval(exposureTimer);
+  exposureTimer = null;
+  showExposureState('checking', 'Checking light…', 'Keep the subject inside the center grid.');
+}
+
+function startExposureMeter() {
+  stopExposureMeter();
+  updateExposureMeter();
+  exposureTimer = window.setInterval(updateExposureMeter, 500);
+}
+
 function stopCamera() {
+  stopExposureMeter();
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
@@ -459,6 +523,7 @@ async function openCamera() {
     basePhotoHeight = 0;
     captureSource = null;
     updateCameraGuide();
+    startExposureMeter();
     setCameraStatus('Live and local. Use the glowing marker to place your key light.');
   } catch (error) {
     stopCamera();
@@ -499,6 +564,7 @@ function takePhoto() {
   basePhotoWidth = width;
   basePhotoHeight = height;
   captureSource = 'live';
+  stopExposureMeter();
   startEmojiEditor();
   setFlowStep(4);
 }
@@ -571,6 +637,7 @@ function retakePhoto() {
   basePhotoWidth = 0;
   basePhotoHeight = 0;
   captureSource = null;
+  startExposureMeter();
   setCameraStatus('Live and local. Take your time.');
 }
 

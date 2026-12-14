@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <header class="topbar">
@@ -78,6 +78,28 @@
     </section>
 
     <section id="lightStep" class="lab flow-section" data-flow-section="2" aria-label="Step two: create your light plan">
+      <div class="photo-assistant" aria-labelledby="photoAssistantTitle">
+        <div class="assistant-intro">
+          <span class="assistant-orb" aria-hidden="true">♥</span>
+          <div>
+            <p class="kicker">PRIVATE PHOTO ASSISTANT</p>
+            <h2 id="photoAssistantTitle">What should this picture feel like?</h2>
+            <p>Pick an intention. Your assistant will set a starting mood and give you one clear composition and privacy cue.</p>
+          </div>
+        </div>
+        <div class="intent-buttons" role="radiogroup" aria-label="Photo intention">
+          <button type="button" data-photo-intent="romantic" aria-pressed="true"><span>♥</span><b>Romantic</b><small>Warm and close</small></button>
+          <button type="button" data-photo-intent="playful" aria-pressed="false"><span>✦</span><b>Playful</b><small>Light and teasing</small></button>
+          <button type="button" data-photo-intent="mysterious" aria-pressed="false"><span>◐</span><b>Mysterious</b><small>Shape and shadow</small></button>
+          <button type="button" data-photo-intent="natural" aria-pressed="false"><span>☼</span><b>Soft & natural</b><small>Simple and honest</small></button>
+        </div>
+        <div class="assistant-answer" aria-live="polite">
+          <span>YOUR STARTING IDEA</span>
+          <div><strong id="assistantTitle">A warm, close crop</strong><p id="assistantBody">Use a relaxed angle and leave some breathing room around the subject.</p></div>
+          <small id="assistantPrivacy">Privacy cue: keep identifying details and the room outside the frame.</small>
+        </div>
+        <p class="assistant-local"><span>●</span> Private by design — this assistant runs on your device.</p>
+      </div>
       <div class="preview-column">
         <div id="planView" class="studio-view">
           <div class="flow-heading"><span>STEP 2 · LIGHT</span><p>Shape the mood before you open the camera.</p></div>
@@ -90,7 +112,7 @@
             <div class="backdrop" aria-hidden="true"></div>
             <div class="subject" aria-hidden="true"><div class="subject-head"></div><div class="subject-body"></div></div>
             <div class="phone-frame" aria-hidden="true"><span></span></div>
-            <div class="scene-caption"><span class="caption-number" id="scoreValue">88</span><span><strong>LIGHT SCORE</strong><small id="scoreText">Ready for a thoughtful test</small></span></div>
+            <div class="scene-caption"><span class="readiness-badge" id="readinessBadge">READY</span><span><strong>PLAN CHECK</strong><small id="scoreText">Soft key light, highlights protected</small></span></div>
           </div>
 
           <div class="position-control" aria-label="Position of the light source">
@@ -128,10 +150,13 @@
         </div>
 
         <div class="sliders">
-          <label class="slider-row" for="brightnessRange"><span><b>Brightness</b><output id="brightnessValue">+0.3</output></span><input id="brightnessRange" type="range" min="-20" max="20" value="3"></label>
-          <label class="slider-row" for="warmthRange"><span><b>Color</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
-          <label class="slider-row" for="softnessRange"><span><b>Softness</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
+          <label class="slider-row" for="brightnessRange"><span><b>Exposure target</b><output id="brightnessValue">+0.3</output></span><input id="brightnessRange" type="range" min="-20" max="20" value="3"></label>
+          <label class="slider-row" for="warmthRange"><span><b>Light color</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
+          <label class="slider-row" for="softnessRange"><span><b>Diffusion</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
         </div>
+
+        <p class="target-note">These controls describe the target look. The camera checks the real brightness locally.</p>
+        <div id="setupChecklist" class="setup-checklist" aria-live="polite"></div>
 
         <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">01</span><div><strong>Stand one meter from the window.</strong><p>Turn 45° toward the light and keep the camera just outside the direct beam.</p></div></div>
         <button id="copyButton" class="copy-button" type="button">Copy my light plan</button>
@@ -213,6 +238,10 @@
               <span id="cameraDirection">Left 45°</span>
               <span id="cameraRecipientPreview">For: Someone special</span>
             </div>
+            <div id="exposureMeter" class="exposure-meter checking">
+              <span aria-hidden="true"></span>
+              <div><b id="exposureLabel">Checking light…</b><small id="exposureHint">Keep the subject inside the center grid.</small></div>
+            </div>
             <div class="camera-recipe-overlay">
               <span>CURRENT LIGHT PLAN</span>
               <strong id="cameraRecipeTitle">Stand one meter from the window.</strong>
@@ -286,6 +315,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=20"></script>
+  <script type="module" src="app.js?v=21"></script>
 </body>
 </html>
