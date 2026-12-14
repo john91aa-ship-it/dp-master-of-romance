@@ -1,10 +1,10 @@
-import { t, getLanguage, onLanguageChange } from './js/i18n.js?v=32';
+import { t, getLanguage, onLanguageChange } from './js/i18n.js?v=33';
 import {
   initLightPlan,
   roomSelect,
-} from './js/light-plan.js?v=32';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=32';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=32';
+} from './js/light-plan.js?v=33';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=33';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=33';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -19,7 +19,7 @@ const pausePrompt = document.querySelector('#pausePrompt');
 const pauseFill = document.querySelector('#pauseFill');
 const pauseStatus = document.querySelector('#pauseStatus');
 const consentInputs = [...document.querySelectorAll('[data-consent-answer]')];
-const consentGroups = ['consentAdult', 'consentInvite', 'consentBoundaries', 'consentMoment', 'consentChange'];
+const consentGroups = ['consentAdult', 'consentInvite', 'consentBoundaries', 'consentMoment', 'consentChange', 'consentRisk'];
 const consentFirstChoice = document.querySelector('#consentFirstChoice');
 const consentReflection = document.querySelector('#consentReflection');
 const consentDecisionStatus = document.querySelector('#consentDecisionStatus');
@@ -159,7 +159,8 @@ const preShareCheck = document.querySelector('#preShareCheck');
 const identityPrivacyCheck = document.querySelector('#identityPrivacyCheck');
 const recipientPrivacyCheck = document.querySelector('#recipientPrivacyCheck');
 const invitationPrivacyCheck = document.querySelector('#invitationPrivacyCheck');
-const finalPrivacyChecks = [identityPrivacyCheck, recipientPrivacyCheck, invitationPrivacyCheck];
+const senderSafetyCheck = document.querySelector('#senderSafetyCheck');
+const finalPrivacyChecks = [identityPrivacyCheck, recipientPrivacyCheck, invitationPrivacyCheck, senderSafetyCheck];
 const installAppButton = document.querySelector('#installAppButton');
 
 let capturedDataUrl = null;
@@ -385,7 +386,7 @@ function updateShareAvailability() {
     if (finishMode === 'ecard' && !ecardOpened) {
       setCameraStatus('Your card is sealed. Open the envelope to review it.');
     } else if (!privacyReady) {
-      setCameraStatus('Photo ready. Complete the three final privacy checks before sharing.');
+      setCameraStatus('Photo ready. Complete the four final safety checks before sharing.');
     } else {
       setCameraStatus(flowReady
         ? 'Final checks complete. You can now download or share.'
@@ -537,7 +538,7 @@ async function sharePhoto() {
     return;
   }
   if (!finalPrivacyReady()) {
-    setCameraStatus('Complete the three final privacy checks before sharing.');
+    setCameraStatus('Complete the four final safety checks before sharing.');
     return;
   }
 
