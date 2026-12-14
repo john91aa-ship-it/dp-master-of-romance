@@ -1,15 +1,9 @@
 import {
-  brightnessRange,
   initLightPlan,
-  kelvinToRgb,
-  positions,
-  presets,
-  rooms,
-  state,
-  warmthRange,
-} from './js/light-plan.js?v=24';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=24';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=24';
+  roomSelect,
+} from './js/light-plan.js?v=25';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=25';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=25';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -62,7 +56,7 @@ function updateReflectionConsent() {
 continueToLightButton.addEventListener('click', () => {
   setFlowStep(2);
   lightStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => brightnessRange.focus({ preventScroll: true }), 450);
+  window.setTimeout(() => roomSelect.focus({ preventScroll: true }), 450);
 });
 
 continueToPauseButton.addEventListener('click', () => {
@@ -97,7 +91,6 @@ pauseButton.addEventListener('click', () => {
   }, 1000);
 });
 
-const startCameraButton = document.querySelector('#startCameraButton');
 const cameraFileInput = document.querySelector('#cameraFileInput');
 const recipientInput = document.querySelector('#recipientInput');
 const senderInput = document.querySelector('#senderInput');
@@ -105,11 +98,11 @@ const messageInput = document.querySelector('#messageInput');
 const ecardMessagePreview = document.querySelector('#ecardMessagePreview');
 const ecardRecipientPreview = document.querySelector('#ecardRecipientPreview');
 const ecardSenderPreview = document.querySelector('#ecardSenderPreview');
-const cameraRecipientPreview = document.querySelector('#cameraRecipientPreview');
+const copyConsentButton = document.querySelector('#copyConsentButton');
+const consentCopyStatus = document.querySelector('#consentCopyStatus');
 const cameraStatus = document.querySelector('#cameraStatus');
 const cameraPlaceholder = document.querySelector('#cameraPlaceholder');
 const cameraLive = document.querySelector('#cameraLive');
-const cameraVideo = document.querySelector('#cameraVideo');
 const capturedImage = document.querySelector('#capturedImage');
 const cameraCanvas = document.querySelector('#cameraCanvas');
 const ecardEnvelope = document.querySelector('#ecardEnvelope');
@@ -126,35 +119,27 @@ const editorStatus = document.querySelector('#editorStatus');
 const undoPrivacyButton = document.querySelector('#undoPrivacyButton');
 const clearPrivacyButton = document.querySelector('#clearPrivacyButton');
 const editorRetakeButton = document.querySelector('#editorRetakeButton');
+const savePhotoButton = document.querySelector('#savePhotoButton');
 const sealEcardButton = document.querySelector('#sealEcardButton');
-const cameraOverlay = document.querySelector('#cameraOverlay');
-const liveControls = document.querySelector('#liveControls');
 const captureControls = document.querySelector('#captureControls');
-const switchCameraButton = document.querySelector('#switchCameraButton');
-const captureButton = document.querySelector('#captureButton');
-const closeCameraButton = document.querySelector('#closeCameraButton');
 const closeCaptureButton = document.querySelector('#closeCaptureButton');
 const retakeButton = document.querySelector('#retakeButton');
 const editCardButton = document.querySelector('#editCardButton');
 const downloadPhotoButton = document.querySelector('#downloadPhotoButton');
 const unlockShareButton = document.querySelector('#unlockShareButton');
 const sharePhotoButton = document.querySelector('#sharePhotoButton');
-const cameraMood = document.querySelector('#cameraMood');
-const cameraTemperature = document.querySelector('#cameraTemperature');
-const cameraDirection = document.querySelector('#cameraDirection');
-const cameraRecipeTitle = document.querySelector('#cameraRecipeTitle');
-const cameraRecipeBody = document.querySelector('#cameraRecipeBody');
 const cameraLiveStatus = document.querySelector('#cameraLiveStatus');
 const cameraView = document.querySelector('#cameraView');
-const exposureMeter = document.querySelector('#exposureMeter');
-const exposureLabel = document.querySelector('#exposureLabel');
-const exposureHint = document.querySelector('#exposureHint');
+const preShareCheck = document.querySelector('#preShareCheck');
+const identityPrivacyCheck = document.querySelector('#identityPrivacyCheck');
+const recipientPrivacyCheck = document.querySelector('#recipientPrivacyCheck');
+const invitationPrivacyCheck = document.querySelector('#invitationPrivacyCheck');
+const finalPrivacyChecks = [identityPrivacyCheck, recipientPrivacyCheck, invitationPrivacyCheck];
+const installAppButton = document.querySelector('#installAppButton');
 
-let cameraStream = null;
-let facingMode = 'user';
 let capturedDataUrl = null;
-let captureSource = null;
 let ecardOpened = false;
+let finishMode = null;
 let basePhotoDataUrl = null;
 let basePhotoWidth = 0;
 let basePhotoHeight = 0;
@@ -162,11 +147,7 @@ let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
 let capturedFileName = 'ethical-dick-pic-guide.jpg';
-let exposureTimer = null;
-const exposureCanvas = document.createElement('canvas');
-exposureCanvas.width = 32;
-exposureCanvas.height = 32;
-const exposureContext = exposureCanvas.getContext('2d', { willReadFrequently: true });
+let deferredInstallPrompt = null;
 
 function currentRecipient() {
   return recipientInput.value.trim().replace(/\s+/g, ' ') || 'Someone special';
@@ -231,9 +212,11 @@ function updatePrivacyControls() {
   emojiSizeRange.disabled = !activeElement;
   maxCoverButton.disabled = !activeElement || activeElement.type === 'emoji';
   if (activeElement) {
+    emojiSizeRange.max = activeElement.type === 'emoji' ? 90 : 250;
     emojiSizeRange.value = Math.round(activeElement.size * 100);
     emojiSizeValue.value = `${emojiSizeRange.value}%`;
   } else {
+    emojiSizeRange.max = 250;
     emojiSizeRange.value = 22;
     emojiSizeValue.value = '—';
   }
@@ -270,13 +253,12 @@ function resetPrivacyEditor() {
 
 function startEmojiEditor(resetLayers = true) {
   ecardOpened = false;
+  finishMode = null;
   capturedDataUrl = null;
   capturedImage.src = basePhotoDataUrl;
   capturedImage.hidden = false;
-  cameraVideo.hidden = true;
-  cameraOverlay.hidden = true;
-  liveControls.hidden = true;
   captureControls.hidden = true;
+  preShareCheck.hidden = true;
   ecardEnvelope.hidden = true;
   ecardEnvelope.classList.remove('opening');
   animatedStamp.hidden = true;
@@ -287,6 +269,49 @@ function startEmojiEditor(resetLayers = true) {
   else updatePrivacyPreview();
   setCameraStatus('Choose a privacy layer, then drag it anywhere on the photo. The optional card finish comes afterwards.');
   window.requestAnimationFrame(updatePrivacyPreview);
+}
+
+function finalPrivacyReady() {
+  return finalPrivacyChecks.every(input => input.checked);
+}
+
+function resetFinalPrivacyChecks() {
+  finalPrivacyChecks.forEach(input => { input.checked = false; });
+  preShareCheck.hidden = true;
+}
+
+function showFinishedPhoto() {
+  emojiEditor.hidden = true;
+  placedEmoji.hidden = true;
+  cameraLive.classList.remove('editing');
+  captureControls.hidden = false;
+  preShareCheck.hidden = false;
+  updateShareAvailability();
+}
+
+async function savePrivatePhoto() {
+  if (!basePhotoDataUrl) return;
+  savePhotoButton.disabled = true;
+  setCameraStatus('Creating a fresh private JPEG without the original metadata…');
+  try {
+    const basePhoto = await loadImage(basePhotoDataUrl);
+    cameraCanvas.width = basePhotoWidth;
+    cameraCanvas.height = basePhotoHeight;
+    const context = cameraCanvas.getContext('2d');
+    context.drawImage(basePhoto, 0, 0, basePhotoWidth, basePhotoHeight);
+    drawPrivacyEdits(context, basePhoto, privacyElements, basePhotoWidth, basePhotoHeight);
+    capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
+    capturedFileName = 'ethical-dick-pic-private.jpg';
+    capturedImage.src = capturedDataUrl;
+    finishMode = 'photo';
+    ecardOpened = false;
+    resetFinalPrivacyChecks();
+    showFinishedPhoto();
+  } catch {
+    setCameraStatus('The private photo could not be finished. Try again.');
+  } finally {
+    savePhotoButton.disabled = false;
+  }
 }
 
 async function sealEcard() {
@@ -308,6 +333,7 @@ async function sealEcard() {
     });
     capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
     capturedImage.src = capturedDataUrl;
+    finishMode = 'ecard';
     emojiEditor.hidden = true;
     placedEmoji.hidden = true;
     cameraLive.classList.remove('editing');
@@ -326,13 +352,20 @@ function setCameraStatus(message) {
 }
 
 function updateShareAvailability() {
-  sharePhotoButton.disabled = !flowReady || !ecardOpened;
+  const finishReady = finishMode === 'photo' || (finishMode === 'ecard' && ecardOpened);
+  const privacyReady = finalPrivacyReady();
+  sharePhotoButton.disabled = !flowReady || !finishReady || !privacyReady;
   unlockShareButton.hidden = flowReady;
   if (capturedDataUrl) {
-    if (!ecardOpened) setCameraStatus('Your e-card is sealed. Open the envelope to review it.');
-    else setCameraStatus(flowReady
-      ? 'The envelope is open. You can now download or share this e-card.'
-      : 'E-card ready. Complete the 15-second wait before sharing.');
+    if (finishMode === 'ecard' && !ecardOpened) {
+      setCameraStatus('Your e-card is sealed. Open the envelope to review it.');
+    } else if (!privacyReady) {
+      setCameraStatus('Photo ready. Complete the three final privacy checks before sharing.');
+    } else {
+      setCameraStatus(flowReady
+        ? 'Final checks complete. You can now download or share.'
+        : 'Photo ready. Complete the 15-second wait before sharing.');
+    }
   }
 }
 
@@ -355,12 +388,14 @@ function finishEcardReveal() {
   ecardEnvelope.hidden = true;
   ecardEnvelope.classList.remove('opening');
   captureControls.hidden = false;
+  preShareCheck.hidden = false;
   playStampAnimation();
   updateShareAvailability();
 }
 
 function showEnvelopeReveal() {
   ecardOpened = false;
+  resetFinalPrivacyChecks();
   envelopeRecipient.textContent = currentRecipient();
   ecardEnvelope.classList.remove('opening');
   ecardEnvelope.hidden = false;
@@ -389,186 +424,6 @@ function openCameraStudio() {
   window.setTimeout(() => recipientInput.focus({ preventScroll: true }), 450);
 }
 
-function updateCameraGuide() {
-  if (!cameraLive) return;
-  const warmth = Number(warmthRange.value);
-  const brightness = Number(brightnessRange.value);
-  cameraLive.style.setProperty('--camera-guide-x', positions[state.position].x);
-  cameraLive.style.setProperty('--camera-light-color', kelvinToRgb(warmth));
-  cameraMood.textContent = presets[state.preset].label;
-  cameraTemperature.textContent = `${warmth}K`;
-  cameraDirection.textContent = positions[state.position].text.replace(/^./, letter => letter.toUpperCase());
-  cameraRecipeTitle.textContent = rooms[state.room].title;
-  cameraRecipeBody.textContent = `${rooms[state.room].body} Put the light ${positions[state.position].text}.`;
-  cameraVideo.style.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
-}
-
-function showExposureState(stateName, label, hint) {
-  exposureMeter.className = `exposure-meter ${stateName}`;
-  exposureLabel.textContent = label;
-  exposureHint.textContent = hint;
-}
-
-function updateExposureMeter() {
-  if (!cameraStream || cameraVideo.readyState < 2 || !cameraVideo.videoWidth || !exposureContext) return;
-  const width = cameraVideo.videoWidth;
-  const height = cameraVideo.videoHeight;
-  const sampleWidth = width * .42;
-  const sampleHeight = height * .42;
-  exposureContext.drawImage(
-    cameraVideo,
-    (width - sampleWidth) / 2,
-    (height - sampleHeight) / 2,
-    sampleWidth,
-    sampleHeight,
-    0,
-    0,
-    exposureCanvas.width,
-    exposureCanvas.height,
-  );
-  const pixels = exposureContext.getImageData(0, 0, exposureCanvas.width, exposureCanvas.height).data;
-  let total = 0;
-  let clippedHighlights = 0;
-  for (let index = 0; index < pixels.length; index += 4) {
-    const luminance = pixels[index] * .2126 + pixels[index + 1] * .7152 + pixels[index + 2] * .0722;
-    total += luminance;
-    if (luminance > 238) clippedHighlights += 1;
-  }
-  const pixelCount = pixels.length / 4;
-  const average = total / pixelCount;
-  const highlightRatio = clippedHighlights / pixelCount;
-  if (average < 62) {
-    showExposureState('too-dark', 'TOO DARK', 'Move the light closer to the subject.');
-  } else if (average > 196 || highlightRatio > .16) {
-    showExposureState('too-bright', 'TOO BRIGHT', 'Step away from the light until detail returns.');
-  } else {
-    showExposureState('balanced', 'LIGHT BALANCED', 'Good detail in the centre of the frame.');
-  }
-}
-
-function stopExposureMeter() {
-  if (exposureTimer) window.clearInterval(exposureTimer);
-  exposureTimer = null;
-  showExposureState('checking', 'Checking light…', 'Keep the subject inside the center grid.');
-}
-
-function startExposureMeter() {
-  stopExposureMeter();
-  updateExposureMeter();
-  exposureTimer = window.setInterval(updateExposureMeter, 500);
-}
-
-function stopCamera() {
-  stopExposureMeter();
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-  }
-  cameraVideo.srcObject = null;
-}
-
-async function openCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    setCameraStatus('Live camera is unavailable here. Use “phone camera / choose photo” instead.');
-    return;
-  }
-
-  stopCamera();
-  setCameraStatus('Opening the private camera…');
-  try {
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: facingMode },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      });
-    } catch (preferredError) {
-      if (preferredError.name === 'NotAllowedError' || preferredError.name === 'SecurityError') throw preferredError;
-      cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
-    }
-    cameraVideo.srcObject = cameraStream;
-    if (cameraVideo.readyState < 1) {
-      await new Promise(resolve => {
-        const timer = window.setTimeout(resolve, 3000);
-        cameraVideo.addEventListener('loadedmetadata', () => {
-          window.clearTimeout(timer);
-          resolve();
-        }, { once: true });
-      });
-    }
-    await cameraVideo.play();
-    cameraPlaceholder.hidden = true;
-    cameraLive.hidden = false;
-    document.body.classList.add('camera-active');
-    cameraLive.classList.toggle('mirror', facingMode === 'user');
-    cameraVideo.hidden = false;
-    capturedImage.hidden = true;
-    emojiEditor.hidden = true;
-    placedEmoji.hidden = true;
-    cameraLive.classList.remove('editing');
-    ecardEnvelope.hidden = true;
-    ecardEnvelope.classList.remove('opening');
-    ecardOpened = false;
-    animatedStamp.hidden = true;
-    animatedStamp.classList.remove('play');
-    cameraOverlay.hidden = false;
-    liveControls.hidden = false;
-    captureControls.hidden = true;
-    capturedDataUrl = null;
-    basePhotoDataUrl = null;
-    basePhotoWidth = 0;
-    basePhotoHeight = 0;
-    captureSource = null;
-    updateCameraGuide();
-    startExposureMeter();
-    setCameraStatus('Live and local. The glowing marker shows where to put the light.');
-  } catch (error) {
-    stopCamera();
-    setCameraStatus(error.name === 'NotAllowedError'
-      ? 'Permission was not granted. Use “phone camera / choose photo” or enable camera access.'
-      : 'The live camera could not open. Use “phone camera / choose photo” instead.');
-  }
-}
-
-function takePhoto() {
-  if (!cameraStream || !cameraVideo.videoWidth) {
-    setCameraStatus('The camera image is not ready yet. Wait a moment and try again.');
-    return;
-  }
-  const width = cameraVideo.videoWidth;
-  const height = cameraVideo.videoHeight;
-  cameraCanvas.width = width;
-  cameraCanvas.height = height;
-  const cameraContext = cameraCanvas.getContext('2d');
-  cameraContext.save();
-  if (facingMode === 'user') {
-    cameraContext.translate(width, 0);
-    cameraContext.scale(-1, 1);
-  }
-  const brightness = Number(brightnessRange.value);
-  cameraContext.filter = `brightness(${Math.max(.78, 1 + brightness / 55)}) saturate(1.03)`;
-  cameraContext.drawImage(cameraVideo, 0, 0, width, height);
-  cameraContext.restore();
-
-  const warmth = Number(warmthRange.value);
-  cameraContext.save();
-  cameraContext.globalCompositeOperation = 'soft-light';
-  cameraContext.fillStyle = `rgba(${kelvinToRgb(warmth)}, .07)`;
-  cameraContext.fillRect(0, 0, width, height);
-  cameraContext.restore();
-
-  basePhotoDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
-  basePhotoWidth = width;
-  basePhotoHeight = height;
-  captureSource = 'live';
-  stopExposureMeter();
-  startEmojiEditor();
-  setFlowStep(4);
-}
-
 function readPhotoFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -587,7 +442,6 @@ async function loadPhotoFile(file) {
   try {
     const dataUrl = await readPhotoFile(file);
     const sourceImage = await loadImage(dataUrl);
-    stopCamera();
     const maxDimension = 2400;
     const scale = Math.min(1, maxDimension / Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight));
     const width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
@@ -599,57 +453,30 @@ async function loadPhotoFile(file) {
     basePhotoDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
     basePhotoWidth = width;
     basePhotoHeight = height;
-    captureSource = 'file';
     startEmojiEditor();
     cameraPlaceholder.hidden = true;
     cameraLive.hidden = false;
     document.body.classList.add('camera-active');
     setFlowStep(4);
+    setCameraStatus('Photo opened locally. Add privacy layers, then save a private photo or make an optional e-card.');
   } catch {
     setCameraStatus('That photo could not be opened. Please choose another one.');
   }
 }
 
 function retakePhoto() {
-  privacyDrag = null;
-  const usedPhoneCamera = captureSource === 'file';
-  if (usedPhoneCamera) {
-    closeCamera();
-    cameraFileInput.click();
-    return;
-  }
-  capturedImage.hidden = true;
-  emojiEditor.hidden = true;
-  placedEmoji.hidden = true;
-  cameraLive.classList.remove('editing');
-  ecardEnvelope.hidden = true;
-  ecardEnvelope.classList.remove('opening');
-  ecardOpened = false;
-  animatedStamp.hidden = true;
-  animatedStamp.classList.remove('play');
-  capturedImage.removeAttribute('src');
-  cameraVideo.hidden = false;
-  cameraOverlay.hidden = false;
-  liveControls.hidden = false;
-  captureControls.hidden = true;
-  capturedDataUrl = null;
-  basePhotoDataUrl = null;
-  basePhotoWidth = 0;
-  basePhotoHeight = 0;
-  captureSource = null;
-  startExposureMeter();
-  setCameraStatus('Live and local. Take your time.');
+  closeCamera();
+  cameraFileInput.click();
 }
 
 function closeCamera() {
-  stopCamera();
   privacyDrag = null;
   document.body.classList.remove('camera-active');
   capturedDataUrl = null;
   basePhotoDataUrl = null;
   basePhotoWidth = 0;
   basePhotoHeight = 0;
-  captureSource = null;
+  finishMode = null;
   capturedFileName = 'ethical-dick-pic-guide.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
@@ -661,12 +488,13 @@ function closeCamera() {
   ecardOpened = false;
   animatedStamp.hidden = true;
   animatedStamp.classList.remove('play');
+  resetFinalPrivacyChecks();
   capturedImage.removeAttribute('src');
   cameraLive.hidden = true;
   cameraPlaceholder.hidden = false;
   cameraCanvas.width = 0;
   cameraCanvas.height = 0;
-  setCameraStatus('Camera closed. Nothing was saved by the app.');
+  setCameraStatus('Editor closed. Nothing was saved by the guide.');
 }
 
 async function sharePhoto() {
@@ -675,8 +503,16 @@ async function sharePhoto() {
     setCameraStatus('Complete the 15-second wait in step 3 before sharing.');
     return;
   }
-  if (!ecardOpened) {
+  if (!finishMode) {
+    setCameraStatus('Save the private photo or make the optional e-card before sharing.');
+    return;
+  }
+  if (finishMode === 'ecard' && !ecardOpened) {
     setCameraStatus('Open the envelope and review the e-card before sharing.');
+    return;
+  }
+  if (!finalPrivacyReady()) {
+    setCameraStatus('Complete the three final privacy checks before sharing.');
     return;
   }
 
@@ -686,11 +522,17 @@ async function sharePhoto() {
     const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
     const blob = new Blob([bytes], { type: mimeType });
     const file = new File([blob], capturedFileName, { type: mimeType });
-    const shareData = {
-      files: [file],
-      title: 'A private card from The Ethical Dick Pic Guide',
-      text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
-    };
+    const shareData = finishMode === 'ecard'
+      ? {
+          files: [file],
+          title: 'A private card from The Ethical Dick Pic Guide',
+          text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
+        }
+      : {
+          files: [file],
+          title: 'A private photo from The Ethical Dick Pic Guide',
+          text: `Made with care. Policy: ${POLICY_URL}`,
+        };
 
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
       await navigator.share(shareData);
@@ -702,10 +544,10 @@ async function sharePhoto() {
     link.href = capturedDataUrl;
     link.download = file.name;
     link.click();
-      setCameraStatus('Direct sharing is unavailable here, so the e-card was downloaded.');
+    setCameraStatus('Direct sharing is unavailable here, so the photo was downloaded.');
   } catch (error) {
     if (error.name !== 'AbortError') {
-      setCameraStatus('Sharing did not work. You can still download the e-card.');
+      setCameraStatus('Sharing did not work. You can still download the photo.');
     }
   }
 }
@@ -719,10 +561,8 @@ continueToCameraButton.addEventListener('click', () => {
   if (capturedDataUrl) document.body.classList.add('camera-active');
   window.setTimeout(() => cameraFileInput.focus({ preventScroll: true }), 450);
 });
-startCameraButton.addEventListener('click', openCamera);
 cameraFileInput.addEventListener('change', () => loadPhotoFile(cameraFileInput.files?.[0]));
 recipientInput.addEventListener('input', () => {
-  cameraRecipientPreview.textContent = `For: ${currentRecipient()}`;
   ecardRecipientPreview.textContent = `For: ${currentRecipient()}`;
   envelopeRecipient.textContent = currentRecipient();
 });
@@ -771,12 +611,12 @@ emojiSizeRange.addEventListener('input', () => {
 maxCoverButton.addEventListener('click', () => {
   const activeElement = activePrivacyElement();
   if (!activeElement || activeElement.type === 'emoji') return;
-  activeElement.size = .9;
+  activeElement.size = 2.5;
   activeElement.x = .5;
   activeElement.y = .5;
   constrainPrivacyElement(activeElement);
   updatePrivacyPreview();
-  setCameraStatus(`Maximum ${activeElement.type} coverage applied. Drag it to any edge or corner.`);
+  setCameraStatus(`Full ${activeElement.type} coverage applied. The complete photo is covered.`);
 });
 capturedImage.addEventListener('pointerdown', event => {
   if (emojiEditor.hidden || !privacyElements.length) return;
@@ -821,7 +661,7 @@ capturedImage.addEventListener('pointerup', event => {
   if (!privacyDrag || privacyDrag.pointerId !== event.pointerId) return;
   capturedImage.releasePointerCapture?.(event.pointerId);
   privacyDrag = null;
-  setCameraStatus('Position saved. Add another layer or make the e-card.');
+  setCameraStatus('Position saved. Add another layer, save the private photo or make an optional e-card.');
 });
 capturedImage.addEventListener('pointercancel', () => {
   privacyDrag = null;
@@ -839,16 +679,14 @@ clearPrivacyButton.addEventListener('click', () => {
   setCameraStatus('All privacy layers removed.');
 });
 window.addEventListener('resize', updatePrivacyPreview);
-switchCameraButton.addEventListener('click', async () => {
-  facingMode = facingMode === 'user' ? 'environment' : 'user';
-  await openCamera();
-});
-captureButton.addEventListener('click', takePhoto);
 editorRetakeButton.addEventListener('click', retakePhoto);
+savePhotoButton.addEventListener('click', savePrivatePhoto);
 sealEcardButton.addEventListener('click', sealEcard);
 retakeButton.addEventListener('click', retakePhoto);
-editCardButton.addEventListener('click', () => startEmojiEditor(false));
-closeCameraButton.addEventListener('click', closeCamera);
+editCardButton.addEventListener('click', () => {
+  resetFinalPrivacyChecks();
+  startEmojiEditor(false);
+});
 closeCaptureButton.addEventListener('click', closeCamera);
 unlockShareButton.addEventListener('click', () => {
   document.body.classList.remove('camera-active');
@@ -858,6 +696,7 @@ unlockShareButton.addEventListener('click', () => {
   window.setTimeout(() => (firstUnchecked || pauseButton).focus({ preventScroll: true }), 450);
 });
 sharePhotoButton.addEventListener('click', sharePhoto);
+finalPrivacyChecks.forEach(input => input.addEventListener('change', updateShareAvailability));
 downloadPhotoButton.addEventListener('click', () => {
   if (!capturedDataUrl) return;
   const link = document.createElement('a');
@@ -866,7 +705,33 @@ downloadPhotoButton.addEventListener('click', () => {
   link.click();
   setCameraStatus('Downloaded to your device.');
 });
-window.addEventListener('beforeunload', stopCamera);
+copyConsentButton.addEventListener('click', async () => {
+  const consentQuestion = 'Would you like me to send you an intimate photo? No pressure—a no is completely fine.';
+  try {
+    await navigator.clipboard.writeText(consentQuestion);
+    consentCopyStatus.textContent = 'Consent question copied.';
+  } catch {
+    consentCopyStatus.textContent = 'Copying is unavailable. Press and hold the message above.';
+  }
+});
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installAppButton.hidden = false;
+});
+
+installAppButton.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  await deferredInstallPrompt.prompt();
+  deferredInstallPrompt = null;
+  installAppButton.hidden = true;
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  installAppButton.hidden = true;
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -875,4 +740,4 @@ if ('serviceWorker' in navigator) {
 setFlowStep(1);
 updateShareAvailability();
 updateReflectionConsent();
-initLightPlan(updateCameraGuide);
+initLightPlan();

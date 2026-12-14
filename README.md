@@ -2,7 +2,7 @@
 
 The Ethical Dick Pic Guide is a Heartfirst project: a dependency-free, static guide for consenting adults to plan, light, protect and optionally turn a wanted intimate photo into an e-card. Photos are processed locally in the browser and are never uploaded by the app.
 
-The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, an optional fine-tuning panel, a local live light check, consent pause, privacy layers and an e-card reveal before download or sharing.
+The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, test-photo guidance, a consent pause, privacy layers, a private photo export and an optional e-card reveal before sharing.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ dist/
 ├── index.html              App shell and accessible workflow
 ├── fair-use.html           Fair-use and responsible-use policy
 ├── styles.css              Responsive visual system
-├── app.js                  Workflow, camera and editor controller
+├── app.js                  Workflow, native photo picker and editor controller
 ├── js/
 │   ├── light-plan.js       Lighting presets and preview state
 │   ├── privacy-tools.js    Blur, pixel and emoji canvas rendering
@@ -25,7 +25,7 @@ The app intentionally has no build step, package manager, third-party runtime li
 
 ## Local use
 
-Serve the repository root with any static HTTP server and open `dist/index.html`. Camera access requires HTTPS or a trusted localhost origin.
+Serve the repository root with any static HTTP server and open `dist/index.html`. The site does not request live camera access; the file chooser hands control to the phone's own camera or photo library.
 
 ## Security and privacy
 

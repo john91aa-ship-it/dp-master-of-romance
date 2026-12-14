@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
   <header class="topbar">
@@ -53,7 +53,7 @@
       <div class="ecard-compose-copy">
         <p class="kicker">STEP 1 · INTENT</p>
         <h2 id="cardStepTitle">Know who it is for—and why.</h2>
-        <p>A good dick pic starts with a clear invitation. Name the person and your intention before you open the camera.</p>
+        <p>A good dick pic starts with a clear invitation. Name the person and your intention before you use your phone camera.</p>
         <div class="photo-stamp-settings">
           <div class="ecard-fields">
             <label for="recipientInput"><span>WHO INVITED THIS?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
@@ -61,6 +61,13 @@
             <label class="ecard-message-field" for="messageInput"><span>OPTIONAL MESSAGE</span><textarea id="messageInput" maxlength="120" rows="3" placeholder="Made slowly, with care, and just for you."></textarea></label>
           </div>
           <p>These details stay on your device. They are only added if you finish the photo as an optional e-card.</p>
+        </div>
+        <div class="consent-coach">
+          <span>CONSENT COACH</span>
+          <strong>Need to ask first?</strong>
+          <p>“Would you like me to send you an intimate photo? No pressure—a no is completely fine.”</p>
+          <button id="copyConsentButton" type="button">Copy consent question</button>
+          <small id="consentCopyStatus" role="status" aria-live="polite"></small>
         </div>
         <button id="continueToLightButton" class="flow-next-button" type="button">Continue to step 2 · Build the shot</button>
       </div>
@@ -102,7 +109,7 @@
       </div>
       <div class="preview-column">
         <div id="planView" class="studio-view">
-          <div class="flow-heading"><span>STEP 2 · SETUP</span><p>Follow the guide before you open the camera.</p></div>
+          <div class="flow-heading"><span>STEP 2 · SETUP</span><p>Follow the guide before you use your phone camera.</p></div>
           <div id="scene" class="scene preset-soft" aria-label="Abstract lighting preview">
             <div class="scene-topline">
               <span>LIVE LIGHT PREVIEW</span>
@@ -131,11 +138,11 @@
 
         <div class="simple-plan-heading">
           <span>FOLLOW THESE IN ORDER</span>
-          <small id="simplePlanNote">Start with the window. You can check the real light in the camera.</small>
+          <small id="simplePlanNote">Start with the window, then take one test photo.</small>
         </div>
         <div id="setupChecklist" class="setup-checklist" aria-live="polite"></div>
 
-        <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">✓</span><div><strong>That is enough to start.</strong><p>The camera will tell you if the real image is too dark or too bright.</p></div></div>
+        <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">✓</span><div><strong>That is enough to start.</strong><p>Take one test photo. Move the light closer if it is too dark; step away if it is too bright.</p></div></div>
 
         <details class="advanced-controls">
           <summary><span>Fine-tune the look</span><small>Optional — the assistant already chose a safe starting point.</small></summary>
@@ -164,7 +171,7 @@
             <label class="slider-row" for="warmthRange"><span><b>Warmer or cooler</b><output id="warmthValue">4200K</output></span><input id="warmthRange" type="range" min="2700" max="6500" step="100" value="4200"></label>
             <label class="slider-row" for="softnessRange"><span><b>Softer or sharper shadows</b><output id="softnessValue">82%</output></span><input id="softnessRange" type="range" min="10" max="100" value="82"></label>
           </div>
-          <p class="target-note">These only change the target look. The camera checks the real brightness on your device.</p>
+          <p class="target-note">These describe the target look. Your phone camera decides the final exposure.</p>
         </details>
 
         <button id="copyButton" class="copy-button" type="button">Copy these simple steps</button>
@@ -196,27 +203,26 @@
       <div class="camera-intro">
         <p class="kicker">STEP 4 · MAKE & PROTECT</p>
         <h2 id="cameraTitle">Shoot it. Protect it. Then decide.</h2>
-        <p>Take or choose the photo, cover identifying details with blur, pixels or emoji, and optionally finish it as an e-card before sharing.</p>
+        <p>Use your phone’s normal camera or photo library, cover identifying details, then save a private photo or optionally turn it into an e-card.</p>
       </div>
 
       <div id="cameraStage" class="camera-stage">
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
           <strong>Your dick pic setup is ready</strong>
-          <p>Use your phone camera or the live guided viewfinder. Afterwards, cover anything identifying before you make the optional e-card.</p>
+          <p>The guide opens your phone’s normal camera or photo library. Afterwards, cover anything identifying before you save the photo or make an optional e-card.</p>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
-              <span>Take or choose a photo</span>
+              <span>Open phone camera or choose photo</span>
               <input id="cameraFileInput" type="file" accept="image/*" capture="user">
             </label>
-            <button id="startCameraButton" class="camera-file-button" type="button">Use live camera + light overlay</button>
           </div>
-          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">The camera is ready. Allow camera access when your browser asks.</p>
+          <div class="metadata-note"><span aria-hidden="true">✓</span><p><strong>Fresh file, original metadata removed</strong>The finished JPEG is newly rendered in your browser and does not carry the original EXIF block, such as GPS or camera-model data.</p></div>
+          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">The guide never opens its own camera. Your phone stays in control.</p>
         </div>
 
         <div id="cameraLive" class="camera-live" hidden>
           <div id="cameraViewport" class="camera-viewport">
-          <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
           <img id="capturedImage" alt="Your locally edited private photo" hidden>
           <canvas id="cameraCanvas" hidden></canvas>
 
@@ -237,33 +243,7 @@
 
           <div id="placedEmoji" class="privacy-preview-layer" hidden aria-hidden="true"></div>
 
-          <div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
-            <div class="camera-grid"></div>
-            <div id="lightGuide" class="light-guide"><span></span><b>PUT YOUR LIGHT HERE</b></div>
-            <div class="camera-plan-chip">
-              <span id="cameraMood">Soft & tender</span>
-              <span id="cameraTemperature">4200K</span>
-              <span id="cameraDirection">Left side</span>
-              <span id="cameraRecipientPreview">For: Someone special</span>
-            </div>
-            <div id="exposureMeter" class="exposure-meter checking">
-              <span aria-hidden="true"></span>
-              <div><b id="exposureLabel">Checking light…</b><small id="exposureHint">Keep the subject inside the center grid.</small></div>
-            </div>
-            <div class="camera-recipe-overlay">
-              <span>YOUR SIMPLE SETUP</span>
-              <strong id="cameraRecipeTitle">Window setup selected.</strong>
-              <p id="cameraRecipeBody">Stand one arm’s length from the window and turn halfway toward it.</p>
-            </div>
-          </div>
-
           <p id="cameraLiveStatus" class="camera-live-status" role="status" aria-live="polite"></p>
-
-          <div id="liveControls" class="camera-controls">
-            <button id="switchCameraButton" type="button">Flip</button>
-            <button id="captureButton" class="shutter" type="button"><span aria-hidden="true"></span><b>Take photo</b></button>
-            <button id="closeCameraButton" type="button">Close</button>
-          </div>
 
           <div id="captureControls" class="camera-controls capture-controls" hidden>
             <button id="retakeButton" type="button">Retake</button>
@@ -274,6 +254,14 @@
             <button id="closeCaptureButton" type="button">Close</button>
           </div>
           </div>
+
+          <section id="preShareCheck" class="pre-share-check" hidden aria-labelledby="preShareTitle">
+            <div><span>FINAL CHECK</span><h3 id="preShareTitle">Protect the person before sharing.</h3></div>
+            <label><input id="identityPrivacyCheck" type="checkbox"><span><b>Identity checked</b><small>No unwanted face, tattoos, mirrors, screens or address details.</small></span></label>
+            <label><input id="recipientPrivacyCheck" type="checkbox"><span><b>Recipient checked</b><small>The right person and the right chat are selected.</small></span></label>
+            <label><input id="invitationPrivacyCheck" type="checkbox"><span><b>Invitation still stands</b><small>No pressure, surprise or change of mind.</small></span></label>
+            <p>Sharing unlocks only after all three checks. Downloading for your own review remains available.</p>
+          </section>
 
           <div id="emojiEditor" class="emoji-editor" hidden>
             <div class="emoji-editor-copy">
@@ -290,12 +278,13 @@
               <button type="button" data-privacy="emoji" data-value="☁️" aria-pressed="false" aria-label="Add cloud emoji">☁️</button>
               <button type="button" data-privacy="emoji" data-value="🫶" aria-pressed="false" aria-label="Add heart hands emoji">🫶</button>
             </div>
-            <div class="emoji-size"><label for="emojiSizeRange">Active layer size</label><input id="emojiSizeRange" type="range" min="10" max="90" value="22"><output id="emojiSizeValue">22%</output><button id="maxCoverButton" type="button" disabled>Max cover</button></div>
-            <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Blur and Pixel can overlap every edge and corner. Emoji stay safely inside the photo.</p>
+            <div class="emoji-size"><label for="emojiSizeRange">Active layer size</label><input id="emojiSizeRange" type="range" min="10" max="250" value="22"><output id="emojiSizeValue">22%</output><button id="maxCoverButton" type="button" disabled>Full cover</button></div>
+            <p id="editorStatus" class="editor-status" role="status" aria-live="polite">Blur and Pixel can cover the complete photo or overlap every edge and corner. Emoji stay safely inside the photo.</p>
             <div class="emoji-editor-actions">
               <button id="undoPrivacyButton" type="button" disabled>Undo</button>
               <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
               <button id="editorRetakeButton" type="button">Retake</button>
+              <button id="savePhotoButton" type="button">Save private photo</button>
               <button id="sealEcardButton" type="button">Finish as e-card</button>
             </div>
           </div>
@@ -316,6 +305,19 @@
       </div>
     </section>
 
+    <section class="install-section" aria-labelledby="installTitle">
+      <div>
+        <p class="kicker">NO PLAY STORE NEEDED</p>
+        <h2 id="installTitle">Keep the guide on your phone.</h2>
+        <p>The guide is installable as a private web app. It still processes photos locally and does not create an account.</p>
+        <button id="installAppButton" type="button" hidden>Install the guide</button>
+      </div>
+      <div class="install-steps">
+        <article><span>ANDROID · CHROME</span><p>Open the browser menu and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p></article>
+        <article><span>IPHONE · SAFARI</span><p>Tap <strong>Share</strong>, then choose <strong>Add to Home Screen</strong>.</p></article>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -323,6 +325,6 @@
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=24"></script>
+  <script type="module" src="app.js?v=25"></script>
 </body>
 </html>

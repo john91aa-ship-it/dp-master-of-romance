@@ -112,7 +112,7 @@ const setupByRoom = {
   night: [
     ['Make a simple light', 'Open a plain white screen on a second phone. Switch other coloured lights off.'],
     ['Hold it here', 'Hold the white screen one arm’s length to the left or right of the subject.'],
-    ['Put the camera here', 'Keep the camera at subject height. Move the white screen closer if the camera says “Too dark”.'],
+    ['Put the camera here', 'Keep the camera at subject height. Move the white screen closer if the test photo looks too dark.'],
   ],
 };
 
@@ -224,12 +224,10 @@ function updateRecipe() {
   number.className = 'recipe-number';
   number.textContent = '✓';
   title.textContent = 'That is enough to start.';
-  body.textContent = `${room.title} The camera will tell you if the real image is too dark or too bright.`;
+  body.textContent = `${room.title} Take one test photo. If it looks too dark, move the light closer; if it looks too bright, step away.`;
   wrapper.append(title, body);
   recipe.replaceChildren(number, wrapper);
 }
-
-let cameraGuideUpdate = () => {};
 
 function updateVisuals() {
   const brightness = Number(brightnessRange.value);
@@ -249,7 +247,6 @@ function updateVisuals() {
   buildSetupChecklist();
   updateRecipe();
   buildTips();
-  cameraGuideUpdate();
 }
 
 function selectPosition(position) {
@@ -262,7 +259,7 @@ function selectPosition(position) {
 
 function copyLightPlan() {
   const steps = checklistItems().map(([label, text], index) => `${index + 1}. ${label}: ${text}`).join('\n');
-  const plan = `The Ethical Dick Pic Guide — my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nThe camera will check the real brightness locally. Only send when it has been clearly invited.`;
+  const plan = `The Ethical Dick Pic Guide — my setup\nIdea: ${photoIntents[state.intent].title}\nWhat I have: ${roomSelect.options[roomSelect.selectedIndex].text}\n\n${steps}\n\nTake one test photo and check that detail is visible. Only send when it has been clearly invited.`;
   navigator.clipboard.writeText(plan)
     .then(() => { copyStatus.textContent = 'Your light plan is copied.'; })
     .catch(() => { copyStatus.textContent = 'Copying is not available here. Take a screenshot of the recipe instead.'; });
@@ -270,10 +267,9 @@ function copyLightPlan() {
 
 let initialized = false;
 
-export function initLightPlan(onCameraGuideUpdate) {
+export function initLightPlan() {
   if (initialized) return;
   initialized = true;
-  cameraGuideUpdate = onCameraGuideUpdate;
 
   function applyPreset(presetName) {
     state.preset = presetName;
