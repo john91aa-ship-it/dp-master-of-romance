@@ -454,7 +454,27 @@ const DUTCH = {
   "Add star emoji": "Voeg een ster emoji toe",
   "Add cloud emoji": "Voeg een wolk emoji toe",
   "Add heart hands emoji": "Voeg een hart handen emoji toe",
-  "Your locally edited private photo": "Je lokaal bewerkte privéfoto"
+  "Your locally edited private photo": "Je lokaal bewerkte privéfoto",
+  "Do you understand that consent cannot stop someone from copying or misusing a photo?": "Begrijp je dat toestemming niet kan voorkomen dat iemand een foto kopieert of misbruikt?",
+  "I need to reduce the risk": "Ik moet het risico verder beperken",
+  "Yes, I understand the risk": "Ja, ik begrijp het risico",
+  "PROTECT YOURSELF": "BESCHERM JEZELF",
+  "No intimate image can be made blackmail proof.": "Geen enkel intiem beeld kan volledig tegen chantage worden beschermd.",
+  "Consent matters, but it cannot guarantee confidentiality. Before sharing, remove your face, tattoos, location, reflections and other identifying details. Never send because someone pressures you.": "Toestemming is belangrijk, maar kan vertrouwelijkheid niet garanderen. Verwijder vóór het delen je gezicht, tatoeages, locatie, weerspiegelingen en andere herkenbare details. Verstuur nooit iets omdat iemand je onder druk zet.",
+  "If someone threatens or blackmails you": "Als iemand je bedreigt of chanteert",
+  "Do not pay and do not send more images.": "Betaal niet en stuur geen nieuwe beelden.",
+  "Save screenshots, usernames, dates and links as evidence.": "Bewaar schermafbeeldingen, gebruikersnamen, datums en links als bewijs.",
+  "Block and report the account after saving the evidence.": "Blokkeer en rapporteer het account nadat je het bewijs hebt bewaard.",
+  "Tell someone you trust. It is not your fault.": "Vertel het aan iemand die je vertrouwt. Het is niet jouw schuld.",
+  "Open anonymous Offlimits help": "Open anonieme hulp van Offlimits",
+  "Sender risk checked": "Risico voor de maker gecontroleerd",
+  "No photo is fully safe after sharing. Identifying details are covered and there is no pressure.": "Geen enkele foto is volledig veilig na het delen. Herkenbare details zijn bedekt en er is geen druk.",
+  "Sharing unlocks only after all four checks. Downloading for your own review remains available.": "Delen wordt pas beschikbaar na alle vier de controles. Downloaden om zelf te beoordelen blijft mogelijk.",
+  "Photo ready. Complete the four final safety checks before sharing.": "De foto is klaar. Rond de vier laatste veiligheidscontroles af voordat je deelt.",
+  "Complete the four final safety checks before sharing.": "Rond de vier laatste veiligheidscontroles af voordat je deelt.",
+  "Sender safety and sextortion": "Veiligheid voor de maker en sextortion",
+  "No intimate image can be guaranteed to stay private after it is shared. Reduce the risk by removing identifying details and never send under pressure. If someone threatens you, do not pay and do not send more images. Save evidence, block and report the account, talk to someone you trust and contact Offlimits for anonymous help.": "Van geen enkel intiem beeld kan worden gegarandeerd dat het na het delen privé blijft. Beperk het risico door herkenbare details te verwijderen en verstuur nooit onder druk. Als iemand je bedreigt, betaal dan niet en stuur geen nieuwe beelden. Bewaar bewijs, blokkeer en rapporteer het account, praat met iemand die je vertrouwt en neem contact op met Offlimits voor anonieme hulp.",
+  "Read the Offlimits sextortion guidance": "Lees de uitleg van Offlimits over sextortion"
 };
 const ENGLISH_BY_DUTCH = new Map(Object.entries(DUTCH).map(([english, dutch]) => [dutch, english]));
 const listeners = new Set();
