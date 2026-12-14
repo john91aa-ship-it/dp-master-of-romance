@@ -1,7 +1,7 @@
 {
-  "name": "The Ethical Dick Pic Guide",
-  "short_name": "DP Guide",
-  "description": "A private step-by-step dick pic guide for consenting adults, with lighting, consent and local-only editing.",
+  "name": "Heartfirst — The Intimate Photo Guide",
+  "short_name": "Heartfirst",
+  "description": "A private intimate-photo guide for adults, with ongoing consent, boundaries, lighting and local-only editing.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
