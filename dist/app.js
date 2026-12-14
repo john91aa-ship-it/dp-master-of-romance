@@ -7,9 +7,9 @@ import {
   rooms,
   state,
   warmthRange,
-} from './js/light-plan.js?v=23';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=23';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=23';
+} from './js/light-plan.js?v=24';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=24';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=24';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -161,7 +161,7 @@ let basePhotoHeight = 0;
 let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
-let capturedFileName = 'heartfirst-private-card.jpg';
+let capturedFileName = 'ethical-dick-pic-guide.jpg';
 let exposureTimer = null;
 const exposureCanvas = document.createElement('canvas');
 exposureCanvas.width = 32;
@@ -285,14 +285,14 @@ function startEmojiEditor(resetLayers = true) {
   cameraLive.classList.add('editing');
   if (resetLayers) resetPrivacyEditor();
   else updatePrivacyPreview();
-  setCameraStatus('Choose a layer, then drag it anywhere on the photo. The card finish is added afterwards.');
+  setCameraStatus('Choose a privacy layer, then drag it anywhere on the photo. The optional card finish comes afterwards.');
   window.requestAnimationFrame(updatePrivacyPreview);
 }
 
 async function sealEcard() {
   if (!basePhotoDataUrl) return;
   sealEcardButton.disabled = true;
-  setCameraStatus('Finishing your private Heartfirst card…');
+  setCameraStatus('Finishing the optional private e-card…');
   try {
     const basePhoto = await loadImage(basePhotoDataUrl);
     cameraCanvas.width = basePhotoWidth;
@@ -650,7 +650,7 @@ function closeCamera() {
   basePhotoWidth = 0;
   basePhotoHeight = 0;
   captureSource = null;
-  capturedFileName = 'heartfirst-private-card.jpg';
+  capturedFileName = 'ethical-dick-pic-guide.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
   emojiEditor.hidden = true;
@@ -688,7 +688,7 @@ async function sharePhoto() {
     const file = new File([blob], capturedFileName, { type: mimeType });
     const shareData = {
       files: [file],
-      title: 'A private Heartfirst card',
+      title: 'A private card from The Ethical Dick Pic Guide',
       text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
     };
 

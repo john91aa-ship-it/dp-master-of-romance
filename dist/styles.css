@@ -24,6 +24,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .topbar { height: 74px; padding: 0 clamp(20px, 5vw, 72px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(13,14,18,.84); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; font-size: .92rem; font-weight: 450; letter-spacing: .03em; }
 .brand strong { font-weight: 900; }
+.brand-copy { line-height: 1.05; }
+.brand-copy small { display: block; margin-top: 4px; color: var(--muted); font-size: .58rem; font-weight: 700; letter-spacing: .08em; text-transform: none; }
 .brand-mark { width: 38px; height: 38px; border: 1px solid rgba(255,207,173,.42); border-radius: 13px; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, rgba(255,111,145,.24), transparent 70%); box-shadow: inset 0 0 18px rgba(255,207,173,.07); transform: rotate(-4deg); }
 .brand-mark i { width: 23px; height: 23px; display: grid; place-items: center; font-style: normal; transform: rotate(4deg); }
 .brand-mark i::before { content: "♥"; color: var(--orange); font: 700 1.25rem/1 Georgia, serif; text-shadow: 0 0 18px rgba(255,111,145,.6); }
@@ -459,6 +461,9 @@ footer i { font-style: normal; }
   .flow-progress li > div { display: none; }
   .flow-section { scroll-margin-top: 142px; }
   .topbar { padding: 0 14px; }
+  .brand { gap: 8px; font-size: .76rem; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-copy small { font-size: .52rem; }
   .local-badge { font-size: 0; }
   .local-badge span { font-size: .65rem; }
   .topbar-actions { gap: 9px; }

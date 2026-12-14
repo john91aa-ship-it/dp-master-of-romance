@@ -85,7 +85,7 @@ export function drawPhotoCard(context, width, height, card) {
   context.textBaseline = 'alphabetic';
   context.fillStyle = '#ffb1bd';
   context.font = `900 ${headerSize}px system-ui, sans-serif`;
-  context.fillText('PRIVATE PHOTO CARD  ·  HEARTFIRST', textLeft, headerY);
+  context.fillText('ETHICAL DICK PIC GUIDE  ·  HEARTFIRST', textLeft, headerY);
   context.fillStyle = '#ffe0bd';
   context.font = `700 ${titleSize}px Georgia, "Apple Color Emoji", "Segoe UI Emoji", serif`;
   context.shadowColor = 'rgba(255, 187, 157, .2)';
@@ -134,5 +134,5 @@ export function drawPhotoCard(context, width, height, card) {
   context.restore();
 
   const safeRecipient = recipient.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'someone-special';
-  return `heartfirst-card-for-${safeRecipient}.jpg`;
+  return `ethical-dick-pic-guide-for-${safeRecipient}.jpg`;
 }

@@ -2,7 +2,7 @@
 
 ## Current security model
 
-Heartfirst is a static, dependency-free web application. The repository has no `package.json`, lockfile, server runtime, database, upload endpoint, third-party JavaScript or CDN asset. As a result, there is currently no application dependency version to match against a published CVE.
+The Ethical Dick Pic Guide is a static, dependency-free Heartfirst web application. The repository has no `package.json`, lockfile, server runtime, database, upload endpoint, third-party JavaScript or CDN asset. As a result, there is currently no application dependency version to match against a published CVE.
 
 The security review performed on 2026-12-14 covered:
 

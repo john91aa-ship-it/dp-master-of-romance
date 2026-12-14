@@ -6,68 +6,68 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0d0e12">
-  <meta name="description" content="Heartfirst helps you create private photo cards with thoughtful lighting, consent and local-only editing.">
+  <meta name="description" content="The Ethical Dick Pic Guide helps consenting adults plan, light, protect and share a wanted intimate photo responsibly.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Heartfirst">
-  <title>Heartfirst — private photo cards with intention</title>
+  <meta name="apple-mobile-web-app-title" content="Dick Pic Guide">
+  <title>The Ethical Dick Pic Guide — consent, light and privacy</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Heartfirst home">
+    <a class="brand" href="#top" aria-label="The Ethical Dick Pic Guide home">
       <span class="brand-mark" aria-hidden="true"><i></i></span>
-      <span><strong>HEART</strong>FIRST</span>
+      <span class="brand-copy"><strong>DICK PIC</strong> GUIDE<small>by Heartfirst</small></span>
     </a>
     <div class="topbar-actions">
       <div class="local-badge"><span aria-hidden="true">●</span> Private by design · Adults only</div>
-      <button class="top-camera-button" type="button" data-camera-jump>Create card</button>
+      <button class="top-camera-button" type="button" data-camera-jump>Start guide</button>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <div>
-        <p class="kicker">PRIVATE PHOTO CARDS · MADE WITH CARE</p>
-        <h1>Make it private.<br><em>Keep it heartfelt.</em></h1>
+        <p class="kicker">THE ETHICAL DICK PIC GUIDE · ADULTS ONLY</p>
+        <h1>A better dick pic.<br><em>Made with intention.</em></h1>
       </div>
       <div class="hero-copy-block">
-        <p class="hero-copy">Heartfirst turns a thoughtful photo into a private romantic card. Write first, shape the light, pause, protect what matters and only then choose whether to share.</p>
-        <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Create a private e-card</button>
-        <small>Nothing is uploaded. Your photo stays on your device.</small>
+        <p class="hero-copy">A step-by-step guide for a wanted intimate photo: choose the idea, build the light, check consent, protect identifying details and only then decide whether to share.</p>
+        <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Start the dick pic guide</button>
+        <small>For consenting adults. Nothing is uploaded; your photo stays on your device.</small>
       </div>
     </section>
 
-    <nav class="flow-progress" aria-label="Photo flow">
+    <nav class="flow-progress" aria-label="Dick pic guide steps">
       <ol>
-        <li class="active" data-flow-indicator="1" aria-current="step"><span>1</span><div><b>Write</b><small>Address the card</small></div></li>
-        <li data-flow-indicator="2"><span>2</span><div><b>Light</b><small>Build the mood</small></div></li>
-        <li data-flow-indicator="3"><span>3</span><div><b>Reflect</b><small>Consent & pause</small></div></li>
-        <li data-flow-indicator="4"><span>4</span><div><b>Reveal</b><small>Photo, open, share</small></div></li>
+        <li class="active" data-flow-indicator="1" aria-current="step"><span>1</span><div><b>Intent</b><small>Person & purpose</small></div></li>
+        <li data-flow-indicator="2"><span>2</span><div><b>Setup</b><small>Idea & light</small></div></li>
+        <li data-flow-indicator="3"><span>3</span><div><b>Consent</b><small>Pause first</small></div></li>
+        <li data-flow-indicator="4"><span>4</span><div><b>Make</b><small>Shoot & protect</small></div></li>
       </ol>
     </nav>
 
     <section id="cardStep" class="ecard-compose flow-section active" data-flow-section="1" aria-labelledby="cardStepTitle">
       <div class="ecard-compose-copy">
-        <p class="kicker">STEP 1 · WRITE THE CARD</p>
-        <h2 id="cardStepTitle">Begin with the person, not the picture.</h2>
-        <p>Address the card and write the note first. It makes the photo feel intentional instead of impulsive.</p>
+        <p class="kicker">STEP 1 · INTENT</p>
+        <h2 id="cardStepTitle">Know who it is for—and why.</h2>
+        <p>A good dick pic starts with a clear invitation. Name the person and your intention before you open the camera.</p>
         <div class="photo-stamp-settings">
           <div class="ecard-fields">
-            <label for="recipientInput"><span>WHO IS THIS FOR?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
-            <label for="senderInput"><span>WHO IS IT FROM?</span><input id="senderInput" type="text" maxlength="40" placeholder="Someone who cares" autocomplete="off"></label>
-            <label class="ecard-message-field" for="messageInput"><span>YOUR CARD MESSAGE</span><textarea id="messageInput" maxlength="120" rows="3" placeholder="Made slowly, with care, and just for you."></textarea></label>
+            <label for="recipientInput"><span>WHO INVITED THIS?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
+            <label for="senderInput"><span>YOUR NAME OR SIGN-OFF</span><input id="senderInput" type="text" maxlength="40" placeholder="Someone who cares" autocomplete="off"></label>
+            <label class="ecard-message-field" for="messageInput"><span>OPTIONAL MESSAGE</span><textarea id="messageInput" maxlength="120" rows="3" placeholder="Made slowly, with care, and just for you."></textarea></label>
           </div>
-          <p>Your note, names, local date, time and policy link are built into the finished e-card.</p>
+          <p>These details stay on your device. They are only added if you finish the photo as an optional e-card.</p>
         </div>
-        <button id="continueToLightButton" class="flow-next-button" type="button">Continue to step 2 · Choose the light</button>
+        <button id="continueToLightButton" class="flow-next-button" type="button">Continue to step 2 · Build the shot</button>
       </div>
 
       <div class="ecard-envelope-preview" aria-live="polite">
         <div class="preview-letter">
-          <small>HEARTFIRST PRIVATE CARD</small>
+          <small>OPTIONAL E-CARD PREVIEW</small>
           <strong>From the heart ❤️</strong>
           <p id="ecardMessagePreview">Made slowly, with care, and just for you.</p>
           <span id="ecardRecipientPreview">For: Someone special</span>
@@ -82,9 +82,9 @@
         <div class="assistant-intro">
           <span class="assistant-orb" aria-hidden="true">♥</span>
           <div>
-            <p class="kicker">PRIVATE PHOTO ASSISTANT</p>
-            <h2 id="photoAssistantTitle">What should this picture feel like?</h2>
-            <p>Pick an intention. Your assistant will set a starting mood and give you one clear composition and privacy cue.</p>
+            <p class="kicker">DICK PIC ASSISTANT</p>
+            <h2 id="photoAssistantTitle">What kind of dick pic do you want to make?</h2>
+            <p>Pick the feeling—not a pose. The guide turns it into one composition, a simple light setup and a privacy cue.</p>
           </div>
         </div>
         <div class="intent-buttons" role="radiogroup" aria-label="Photo intention">
@@ -102,7 +102,7 @@
       </div>
       <div class="preview-column">
         <div id="planView" class="studio-view">
-          <div class="flow-heading"><span>STEP 2 · LIGHT</span><p>Shape the mood before you open the camera.</p></div>
+          <div class="flow-heading"><span>STEP 2 · SETUP</span><p>Follow the guide before you open the camera.</p></div>
           <div id="scene" class="scene preset-soft" aria-label="Abstract lighting preview">
             <div class="scene-topline">
               <span>LIVE LIGHT PREVIEW</span>
@@ -168,7 +168,7 @@
         </details>
 
         <button id="copyButton" class="copy-button" type="button">Copy these simple steps</button>
-        <button id="continueToPauseButton" class="flow-next-button" type="button">Continue to step 3 · Reflect</button>
+        <button id="continueToPauseButton" class="flow-next-button" type="button">Continue to step 3 · Check consent</button>
         <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
       </aside>
     </section>
@@ -176,9 +176,9 @@
     <section id="pauseStep" class="pause-section flow-section" data-flow-section="3" aria-labelledby="pauseTitle">
       <div class="pause-orbit" aria-hidden="true"><span>♥</span></div>
       <div class="pause-copy">
-        <p class="kicker">STEP 3 · THE PAUSE BEFORE THE PICTURE</p>
-        <h2 id="pauseTitle">Let it come from the heart.</h2>
-        <p>A good intimate photo is not a reflex. Confirm the three essentials and take fifteen quiet seconds. Sharing stays locked until this pause is complete.</p>
+        <p class="kicker">STEP 3 · CONSENT CHECK</p>
+        <h2 id="pauseTitle">Invited beats surprising.</h2>
+        <p>A responsible dick pic is between consenting adults and has been clearly invited. Confirm the three essentials, then take fifteen quiet seconds. Sharing stays locked until the pause is complete.</p>
         <div class="reflection-checks">
           <label><input id="cameraAdultCheck" type="checkbox"><span><b>I am 18+</b><small>Adults only</small></span></label>
           <label><input id="cameraInviteCheck" type="checkbox"><span><b>Clearly invited</b><small>No surprise or pressure</small></span></label>
@@ -188,22 +188,22 @@
         <button id="pauseButton" class="pause-button" type="button" disabled>Check all three points first</button>
         <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
         <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">Complete the heart check to begin.</p>
-        <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 4 · Add the photo</button>
+        <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 4 · Make the photo</button>
       </div>
     </section>
 
     <section id="cameraView" class="camera-view camera-section-integrated flow-section" data-flow-section="4" aria-labelledby="cameraTitle">
       <div class="camera-intro">
-        <p class="kicker">STEP 4 · PHOTO & REVEAL</p>
-        <h2 id="cameraTitle">Seal it, then open it.</h2>
-        <p>Take or choose the photo, open the animated envelope, and review the finished private e-card before you share it.</p>
+        <p class="kicker">STEP 4 · MAKE & PROTECT</p>
+        <h2 id="cameraTitle">Shoot it. Protect it. Then decide.</h2>
+        <p>Take or choose the photo, cover identifying details with blur, pixels or emoji, and optionally finish it as an e-card before sharing.</p>
       </div>
 
       <div id="cameraStage" class="camera-stage">
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
-          <strong>Your addressed card is ready for its photo</strong>
-          <p>Take the photo with your phone, or use the live viewfinder. Afterwards you can add and position an optional emoji shield before sealing the card.</p>
+          <strong>Your dick pic setup is ready</strong>
+          <p>Use your phone camera or the live guided viewfinder. Afterwards, cover anything identifying before you make the optional e-card.</p>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
               <span>Take or choose a photo</span>
@@ -217,13 +217,13 @@
         <div id="cameraLive" class="camera-live" hidden>
           <div id="cameraViewport" class="camera-viewport">
           <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
-          <img id="capturedImage" alt="Your locally created private e-card" hidden>
+          <img id="capturedImage" alt="Your locally edited private photo" hidden>
           <canvas id="cameraCanvas" hidden></canvas>
 
           <div id="ecardEnvelope" class="ecard-envelope" hidden>
             <div class="ecard-envelope-flap" aria-hidden="true"></div>
             <div class="ecard-envelope-face">
-              <small>A HEARTFIRST CARD FOR</small>
+              <small>AN ETHICAL DICK PIC FOR</small>
               <strong id="envelopeRecipient">Someone special</strong>
               <span aria-hidden="true">♥</span>
               <button id="openEcardButton" type="button">Open your e-card</button>
@@ -267,10 +267,10 @@
 
           <div id="captureControls" class="camera-controls capture-controls" hidden>
             <button id="retakeButton" type="button">Retake</button>
-            <button id="editCardButton" type="button">Edit card</button>
-            <button id="downloadPhotoButton" class="download-photo" type="button">Download card</button>
+            <button id="editCardButton" type="button">Edit privacy</button>
+            <button id="downloadPhotoButton" class="download-photo" type="button">Download</button>
             <button id="unlockShareButton" class="unlock-share" type="button">Complete wait</button>
-            <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share e-card</button>
+            <button id="sharePhotoButton" class="share-photo" type="button" disabled>Share</button>
             <button id="closeCaptureButton" type="button">Close</button>
           </div>
           </div>
@@ -296,7 +296,7 @@
               <button id="undoPrivacyButton" type="button" disabled>Undo</button>
               <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
               <button id="editorRetakeButton" type="button">Retake</button>
-              <button id="sealEcardButton" type="button">Make e-card</button>
+              <button id="sealEcardButton" type="button">Finish as e-card</button>
             </div>
           </div>
         </div>
@@ -305,9 +305,9 @@
 
     <section class="tips-section" aria-labelledby="tipsTitle">
       <div class="tips-intro">
-        <p class="kicker">SMALL CHOICES SHAPE THE FEELING</p>
-        <h2 id="tipsTitle">Details that change the whole mood.</h2>
-        <p>You do not need an expensive setup. A window, a pale wall and a little patience can feel more intimate than any studio.</p>
+        <p class="kicker">THE GUIDE, WITHOUT THE GEAR</p>
+        <h2 id="tipsTitle">Small changes make a better dick pic.</h2>
+        <p>You do not need an expensive setup. Clear consent, a clean lens, one soft light and a privacy check matter more than studio equipment.</p>
       </div>
       <div id="tipsGrid" class="tips-grid">
         <article class="tip-card featured"><span>YOUR #1 TIP</span><h3>Make the light larger</h3><p>Use a thin white curtain or bounce a lamp off a pale wall. Larger light creates softer, more romantic transitions.</p></article>
@@ -319,10 +319,10 @@
   </main>
 
   <footer>
-    <span>© 2026 Heartfirst Studio · For consenting adults.</span>
+    <span>© 2026 The Ethical Dick Pic Guide · A Heartfirst project · Adults only.</span>
     <span class="footer-links"><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=23"></script>
+  <script type="module" src="app.js?v=24"></script>
 </body>
 </html>

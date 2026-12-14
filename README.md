@@ -1,6 +1,6 @@
-# Heartfirst
+# The Ethical Dick Pic Guide
 
-Heartfirst is a dependency-free, static web app for creating private romantic photo cards. Photos are processed locally in the browser and are never uploaded by the app.
+The Ethical Dick Pic Guide is a Heartfirst project: a dependency-free, static guide for consenting adults to plan, light, protect and optionally turn a wanted intimate photo into an e-card. Photos are processed locally in the browser and are never uploaded by the app.
 
 The guided flow includes an on-device photo-intention assistant, plain-language room-by-room setup steps, an optional fine-tuning panel, a local live light check, consent pause, privacy layers and an e-card reveal before download or sharing.
 
@@ -15,7 +15,7 @@ dist/
 ├── js/
 │   ├── light-plan.js       Lighting presets and preview state
 │   ├── privacy-tools.js    Blur, pixel and emoji canvas rendering
-│   └── card-renderer.js    Finished Heartfirst card renderer
+│   └── card-renderer.js    Optional finished e-card renderer
 ├── manifest.webmanifest    Installable web-app metadata
 ├── sw.js                   Offline asset cache
 └── icon.svg                App icon

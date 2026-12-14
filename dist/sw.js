@@ -1,13 +1,13 @@
-const CACHE = 'heartfirst-v23';
+const CACHE = 'ethical-dick-pic-guide-v24';
 const ASSETS = [
   './',
   './index.html',
   './fair-use.html',
-  './styles.css?v=23',
-  './app.js?v=23',
-  './js/light-plan.js?v=23',
-  './js/privacy-tools.js?v=23',
-  './js/card-renderer.js?v=23',
+  './styles.css?v=24',
+  './app.js?v=24',
+  './js/light-plan.js?v=24',
+  './js/privacy-tools.js?v=24',
+  './js/card-renderer.js?v=24',
   './manifest.webmanifest',
   './icon.svg',
 ];
