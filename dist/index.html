@@ -9,11 +9,11 @@
   <meta name="description" content="Heartfirst helps adults plan, light, protect and share a wanted intimate photo with ongoing consent, privacy and care.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Heartfirst Guide">
-  <title>Heartfirst — the intimate photo guide</title>
+  <title>Heartfirst: the intimate photo guide</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
   <header class="topbar">
@@ -35,8 +35,8 @@
         <h1>An intimate photo.<br><em>Made with intention.</em></h1>
       </div>
       <div class="hero-copy-block">
-        <p class="hero-copy">A step-by-step guide for a wanted intimate photo: agree on the idea and boundaries, build the light, protect identifying details and only then decide whether to share.</p>
-        <p class="hero-copy">Unsolicited intimate pictures often arrive without context, consent or care. Heartfirst takes the opposite route. Talk first about what feels welcome, the right moment, privacy, saving and forwarding. A yes should be freely given, specific and ongoing—and anyone can change their mind. Then slow down: choose the feeling, shape the frame, soften the light and remove identifying details. The goal is something wanted, thoughtful and respectful to receive.</p>
+        <p class="hero-copy">A guided path for a wanted intimate photo: agree on the idea and boundaries, build the light, protect identifying details and only then decide whether to share.</p>
+        <p class="hero-copy">Unsolicited intimate pictures often arrive without context, consent or care. Heartfirst takes the opposite route. Talk first about what feels welcome, the right moment, privacy, saving and forwarding. A yes should be freely given, specific and ongoing. Anyone can change their mind. Then slow down: choose the feeling, shape the frame, soften the light and remove identifying details. The goal is something wanted, thoughtful and respectful to receive.</p>
         <button class="hero-camera-button" type="button" data-camera-entry><span aria-hidden="true">●</span> Start the intimate photo guide</button>
         <small>For consenting adults. Nothing is uploaded; your photo stays on your device.</small>
       </div>
@@ -54,20 +54,20 @@
     <section id="cardStep" class="ecard-compose flow-section active" data-flow-section="1" aria-labelledby="cardStepTitle">
       <div class="ecard-compose-copy">
         <p class="kicker">STEP 1 · INTENT</p>
-        <h2 id="cardStepTitle">Know who it is for—and why.</h2>
+        <h2 id="cardStepTitle">Know who it is for and why.</h2>
         <p>A thoughtful intimate photo starts with a real conversation. Name the person and your intention before you use your phone camera.</p>
         <div class="photo-stamp-settings">
           <div class="ecard-fields">
             <label for="recipientInput"><span>WHO IS THIS FOR?</span><input id="recipientInput" type="text" maxlength="40" placeholder="Someone special" autocomplete="off"></label>
-            <label for="senderInput"><span>YOUR NAME OR SIGN-OFF</span><input id="senderInput" type="text" maxlength="40" placeholder="Someone who cares" autocomplete="off"></label>
+            <label for="senderInput"><span>YOUR NAME OR SIGN OFF</span><input id="senderInput" type="text" maxlength="40" placeholder="Someone who cares" autocomplete="off"></label>
             <label class="ecard-message-field" for="messageInput"><span>OPTIONAL MESSAGE</span><textarea id="messageInput" maxlength="120" rows="3" placeholder="Made slowly, with care, and just for you."></textarea></label>
           </div>
-          <p>These details stay on your device. They are only added if you finish the photo as an optional e-card.</p>
+          <p>These details stay on your device. They are only added if you finish the photo as an optional card.</p>
         </div>
         <div class="consent-coach">
           <span>CONSENT &amp; BOUNDARIES COACH</span>
           <strong>Need to ask first?</strong>
-          <p>“Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure—you can say no or change your mind. Please don’t forward it.”</p>
+          <p>“Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure. You can say no or change your mind. Please don’t forward it.”</p>
           <button id="copyConsentButton" type="button">Copy boundary question</button>
           <small id="consentCopyStatus" role="status" aria-live="polite"></small>
         </div>
@@ -76,7 +76,7 @@
 
       <div class="ecard-envelope-preview" aria-live="polite">
         <div class="preview-letter">
-          <small>OPTIONAL E-CARD PREVIEW</small>
+          <small>OPTIONAL CARD PREVIEW</small>
           <strong>From the heart ❤️</strong>
           <p id="ecardMessagePreview">Made slowly, with care, and just for you.</p>
           <span id="ecardRecipientPreview">For: Someone special</span>
@@ -93,7 +93,7 @@
           <div>
             <p class="kicker">INTIMATE PHOTO ASSISTANT</p>
             <h2 id="photoAssistantTitle">What kind of intimate photo do you want to make?</h2>
-            <p>Pick the feeling—not a pose. The guide turns it into one composition, a simple light setup and a privacy cue.</p>
+            <p>Pick the feeling, not a pose. The guide turns it into one composition, a simple light setup and a privacy cue.</p>
           </div>
         </div>
         <div class="intent-buttons" role="radiogroup" aria-label="Photo intention">
@@ -107,7 +107,7 @@
           <div><strong id="assistantTitle">A warm, close crop</strong><p id="assistantBody">Use a relaxed angle and leave some breathing room around the subject.</p></div>
           <small id="assistantPrivacy">Privacy cue: keep identifying details and the room outside the frame.</small>
         </div>
-        <p class="assistant-local"><span>●</span> Private by design — this assistant runs on your device.</p>
+        <p class="assistant-local"><span>●</span> Private by design. This assistant runs on your device.</p>
       </div>
       <div class="preview-column">
         <div id="planView" class="studio-view">
@@ -147,7 +147,7 @@
         <div id="recipe" class="recipe" aria-live="polite"><span class="recipe-number">✓</span><div><strong>That is enough to start.</strong><p>Take one test photo. Move the light closer if it is too dark; step away if it is too bright.</p></div></div>
 
         <details class="advanced-controls">
-          <summary><span>Fine-tune the look</span><small>Optional — the assistant already chose a safe starting point.</small></summary>
+          <summary><span>Fine tune the look</span><small>Optional. The assistant already chose a safe starting point.</small></summary>
           <div class="control-block advanced-moods">
             <span class="section-label">COLOR STYLE</span>
             <div class="preset-grid" role="radiogroup" aria-label="Lighting mood">
@@ -186,19 +186,56 @@
       <div class="pause-orbit" aria-hidden="true"><span>♥</span></div>
       <div class="pause-copy">
         <p class="kicker">STEP 3 · CONSENT &amp; BOUNDARIES</p>
-        <h2 id="pauseTitle">A yes is specific—and can change.</h2>
-        <p>Consent is more than permission once. Everyone involved must be an adult, free to choose and clear about the kind of photo, timing, privacy, saving and forwarding. A yes can be withdrawn at any moment. Confirm the points below, then take fifteen quiet seconds.</p>
-        <div class="reflection-checks">
-          <label><input id="cameraAdultCheck" type="checkbox"><span><b>Everyone is 18+</b><small>Adults who are free and able to choose</small></span></label>
-          <label><input id="cameraInviteCheck" type="checkbox"><span><b>This photo is wanted now</b><small>The content and timing were asked about clearly</small></span></label>
-          <label><input id="cameraBoundaryCheck" type="checkbox"><span><b>Boundaries are understood</b><small>We discussed privacy, saving and forwarding</small></span></label>
-          <label><input id="cameraPrivateMomentCheck" type="checkbox"><span><b>It is a private moment</b><small>No shared screen, workplace surprise or bystander</small></span></label>
-          <label><input id="cameraTomorrowCheck" type="checkbox"><span><b>A change of mind is welcome</b><small>Before or after a yes, without pressure</small></span></label>
+        <h2 id="pauseTitle">A yes is specific and can change.</h2>
+        <p>Consent is a deliberate decision, not a box to tick. Answer each question honestly. Any uncertainty means pause and talk first. Then name your reason in your own words before taking fifteen quiet seconds.</p>
+        <div id="consentDecisions" class="consent-decisions">
+          <fieldset class="consent-decision" data-consent-group="adult">
+            <legend><span>01</span> Is everyone an adult and free to choose?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentAdult" value="pause" data-consent-answer><span>I am not certain</span></label>
+              <label><input id="consentFirstChoice" type="radio" name="consentAdult" value="ready" data-consent-answer><span>Yes, clearly</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="consent-decision" data-consent-group="invite">
+            <legend><span>02</span> Did they ask for this kind of photo now?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentInvite" value="pause" data-consent-answer><span>I need to ask again</span></label>
+              <label><input type="radio" name="consentInvite" value="ready" data-consent-answer><span>Yes, specifically</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="consent-decision" data-consent-group="boundaries">
+            <legend><span>03</span> Are privacy, saving and forwarding boundaries clear?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentBoundaries" value="pause" data-consent-answer><span>We need to talk first</span></label>
+              <label><input type="radio" name="consentBoundaries" value="ready" data-consent-answer><span>Yes, we agreed</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="consent-decision" data-consent-group="moment">
+            <legend><span>04</span> Is this a private and appropriate moment?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentMoment" value="pause" data-consent-answer><span>I do not know</span></label>
+              <label><input type="radio" name="consentMoment" value="ready" data-consent-answer><span>Yes, right now</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="consent-decision" data-consent-group="change">
+            <legend><span>05</span> Will you stop if either person changes their mind?</legend>
+            <div class="decision-options">
+              <label><input type="radio" name="consentChange" value="pause" data-consent-answer><span>I need to reflect</span></label>
+              <label><input type="radio" name="consentChange" value="ready" data-consent-answer><span>Yes, immediately</span></label>
+            </div>
+          </fieldset>
         </div>
+        <label class="consent-reflection" for="consentReflection">
+          <span>PUT THE DECISION IN YOUR OWN WORDS</span>
+          <strong>Why would sharing feel good and safe for both of you?</strong>
+          <textarea id="consentReflection" maxlength="160" rows="3" placeholder="This feels right for both of us because..."></textarea>
+          <small>Your note stays on this device and is never placed on the photo.</small>
+        </label>
+        <p id="consentDecisionStatus" class="consent-decision-status" role="status" aria-live="polite">Choose the honest answer to each question.</p>
         <div id="pausePrompt" class="pause-prompt">“Is this specific photo welcome right now?”</div>
-        <button id="pauseButton" class="pause-button" type="button" disabled>Check every consent point first</button>
+        <button id="pauseButton" class="pause-button" type="button" disabled>Complete the decision first</button>
         <div class="pause-progress" aria-hidden="true"><span id="pauseFill"></span></div>
-        <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">Complete the heart check to begin.</p>
+        <p id="pauseStatus" class="pause-status" role="status" aria-live="polite">Complete the decision to begin.</p>
         <button id="continueToCameraButton" class="flow-next-button light" type="button" hidden>Continue to step 4 · Make the photo</button>
       </div>
     </section>
@@ -207,21 +244,21 @@
       <div class="camera-intro">
         <p class="kicker">STEP 4 · MAKE & PROTECT</p>
         <h2 id="cameraTitle">Shoot it. Protect it. Then decide.</h2>
-        <p>Use your phone’s normal camera or photo library, cover identifying details, then save a private photo or optionally turn it into an e-card.</p>
+        <p>Use your phone’s normal camera or photo library, cover identifying details, then save a private photo or optionally turn it into a card.</p>
       </div>
 
       <div id="cameraStage" class="camera-stage">
         <div id="cameraPlaceholder" class="camera-placeholder">
           <div class="camera-heart" aria-hidden="true">♥</div>
           <strong>Your intimate photo setup is ready</strong>
-          <p>The guide opens your phone’s normal camera or photo library. Afterwards, cover anything identifying before you save the photo or make an optional e-card.</p>
+          <p>The guide opens your phone’s normal camera or photo library. Afterwards, cover anything identifying before you save the photo or make an optional card.</p>
           <div class="camera-entry-actions">
             <label class="camera-start camera-file-launch" for="cameraFileInput">
               <span>Open phone camera or choose photo</span>
               <input id="cameraFileInput" type="file" accept="image/*" capture="user">
             </label>
           </div>
-          <div class="metadata-note"><span aria-hidden="true">✓</span><p><strong>Fresh file, original metadata removed</strong>The finished JPEG is newly rendered in your browser and does not carry the original EXIF block, such as GPS or camera-model data.</p></div>
+          <div class="metadata-note"><span aria-hidden="true">✓</span><p><strong>Fresh file, original metadata removed</strong>The finished JPEG is newly rendered in your browser and does not carry the original EXIF block, such as GPS or camera model data.</p></div>
           <p id="cameraStatus" class="camera-status" role="status" aria-live="polite">The guide never opens its own camera. Your phone stays in control.</p>
         </div>
 
@@ -236,7 +273,7 @@
               <small>A PRIVATE HEARTFIRST CARD FOR</small>
               <strong id="envelopeRecipient">Someone special</strong>
               <span aria-hidden="true">♥</span>
-              <button id="openEcardButton" type="button">Open your e-card</button>
+              <button id="openEcardButton" type="button">Open your card</button>
             </div>
           </div>
 
@@ -270,7 +307,7 @@
           <div id="emojiEditor" class="emoji-editor" hidden>
             <div class="emoji-editor-copy">
               <strong>Edit the photo</strong>
-              <span>1 · Add a layer &nbsp; 2 · Drag it—even into a corner &nbsp; 3 · Resize it</span>
+              <span>1 · Add a layer &nbsp; 2 · Drag it, even into a corner &nbsp; 3 · Resize it</span>
             </div>
             <div class="emoji-palette" role="group" aria-label="Add a privacy layer">
               <button type="button" data-privacy="blur" aria-pressed="false">Blur</button>
@@ -289,7 +326,7 @@
               <button id="clearPrivacyButton" type="button" disabled>Clear all</button>
               <button id="editorRetakeButton" type="button">Retake</button>
               <button id="savePhotoButton" type="button">Save private photo</button>
-              <button id="sealEcardButton" type="button">Finish as e-card</button>
+              <button id="sealEcardButton" type="button">Finish as a card</button>
             </div>
           </div>
         </div>
@@ -329,6 +366,6 @@
     <span class="footer-links"><a href="partners.html">For partners</a><i aria-hidden="true">·</i><a href="fair-use.html">Fair Use & Responsible Use</a><i aria-hidden="true">·</i> No photo upload · No tracking</span>
   </footer>
 
-  <script type="module" src="app.js?v=29"></script>
+  <script type="module" src="app.js?v=30"></script>
 </body>
 </html>
