@@ -1,9 +1,9 @@
 import {
   initLightPlan,
   roomSelect,
-} from './js/light-plan.js?v=25';
-import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=25';
-import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=25';
+} from './js/light-plan.js?v=29';
+import { drawPhotoCard, POLICY_URL } from './js/card-renderer.js?v=29';
+import { clampPrivacyElement as clampLayerToBounds, drawPrivacyEdits } from './js/privacy-tools.js?v=29';
 
 const flowIndicators = [...document.querySelectorAll('[data-flow-indicator]')];
 const flowSections = [...document.querySelectorAll('[data-flow-section]')];
@@ -19,12 +19,14 @@ const pauseFill = document.querySelector('#pauseFill');
 const pauseStatus = document.querySelector('#pauseStatus');
 const cameraAdultCheck = document.querySelector('#cameraAdultCheck');
 const cameraInviteCheck = document.querySelector('#cameraInviteCheck');
+const cameraBoundaryCheck = document.querySelector('#cameraBoundaryCheck');
+const cameraPrivateMomentCheck = document.querySelector('#cameraPrivateMomentCheck');
 const cameraTomorrowCheck = document.querySelector('#cameraTomorrowCheck');
-const reflectionChecks = [cameraAdultCheck, cameraInviteCheck, cameraTomorrowCheck];
+const reflectionChecks = [cameraAdultCheck, cameraInviteCheck, cameraBoundaryCheck, cameraPrivateMomentCheck, cameraTomorrowCheck];
 const pausePrompts = [
-  '“Was this photo clearly invited?”',
-  '“Am I making this with care—not urgency?”',
-  '“Would I still feel good about sending it tomorrow?”',
+  '“Is this specific photo welcome right now?”',
+  '“Are the privacy, saving and forwarding boundaries clear?”',
+  '“Can either person still change their mind freely?”',
 ];
 let pauseTimer = null;
 let flowReady = false;
@@ -49,7 +51,7 @@ function updateReflectionConsent() {
   const ready = reflectionChecks.every(input => input.checked);
   if (flowReady || pauseTimer) return;
   pauseButton.disabled = !ready;
-  pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check all three points first';
+  pauseButton.textContent = ready ? 'Begin the 15-second pause' : 'Check every consent point first';
   pauseStatus.textContent = ready ? 'Ready when you are. The photo and envelope reveal come next.' : 'Complete the heart check to begin.';
 }
 
@@ -83,7 +85,7 @@ pauseButton.addEventListener('click', () => {
       pauseTimer = null;
       flowReady = true;
       updateShareAvailability();
-      pausePrompt.textContent = '“Now make it honest, beautiful and wanted.”';
+      pausePrompt.textContent = '“Now make it thoughtful, private and wanted.”';
       pauseStatus.textContent = 'Pause complete. Sharing is now unlocked.';
       pauseButton.textContent = 'Pause complete ♥';
       continueToCameraButton.hidden = false;
@@ -146,7 +148,7 @@ let basePhotoHeight = 0;
 let privacyElements = [];
 let activePrivacyIndex = -1;
 let privacyDrag = null;
-let capturedFileName = 'ethical-dick-pic-guide.jpg';
+let capturedFileName = 'heartfirst-intimate-photo.jpg';
 let deferredInstallPrompt = null;
 
 function currentRecipient() {
@@ -301,7 +303,7 @@ async function savePrivatePhoto() {
     context.drawImage(basePhoto, 0, 0, basePhotoWidth, basePhotoHeight);
     drawPrivacyEdits(context, basePhoto, privacyElements, basePhotoWidth, basePhotoHeight);
     capturedDataUrl = cameraCanvas.toDataURL('image/jpeg', .92);
-    capturedFileName = 'ethical-dick-pic-private.jpg';
+    capturedFileName = 'heartfirst-private-photo.jpg';
     capturedImage.src = capturedDataUrl;
     finishMode = 'photo';
     ecardOpened = false;
@@ -477,7 +479,7 @@ function closeCamera() {
   basePhotoWidth = 0;
   basePhotoHeight = 0;
   finishMode = null;
-  capturedFileName = 'ethical-dick-pic-guide.jpg';
+  capturedFileName = 'heartfirst-intimate-photo.jpg';
   cameraFileInput.value = '';
   capturedImage.hidden = true;
   emojiEditor.hidden = true;
@@ -525,12 +527,12 @@ async function sharePhoto() {
     const shareData = finishMode === 'ecard'
       ? {
           files: [file],
-          title: 'A private card from The Ethical Dick Pic Guide',
+          title: 'A private card from Heartfirst',
           text: `From the heart ❤️ — ${currentMessage()} For ${currentRecipient()}, from ${currentSender()}. Policy: ${POLICY_URL}`,
         }
       : {
           files: [file],
-          title: 'A private photo from The Ethical Dick Pic Guide',
+          title: 'A private photo from Heartfirst',
           text: `Made with care. Policy: ${POLICY_URL}`,
         };
 
@@ -706,7 +708,7 @@ downloadPhotoButton.addEventListener('click', () => {
   setCameraStatus('Downloaded to your device.');
 });
 copyConsentButton.addEventListener('click', async () => {
-  const consentQuestion = 'Would you like me to send you an intimate photo? No pressure—a no is completely fine.';
+  const consentQuestion = 'Would you like an intimate photo from me right now? What feels comfortable, and may it be saved? No pressure—you can say no or change your mind. Please don’t forward it.';
   try {
     await navigator.clipboard.writeText(consentQuestion);
     consentCopyStatus.textContent = 'Consent question copied.';
